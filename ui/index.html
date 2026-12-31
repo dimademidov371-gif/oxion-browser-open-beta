@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oxion UI</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --panel: #171a21;
+      --card: #1e232d;
+      --card-hover: #252b38;
+      --border: #2a3140;
+      --text: #e6ebf2;
+      --muted: #8f9bb0;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #34d399;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      user-select: none;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 10px;
+      gap: 10px;
+      border-right: 1px solid var(--border);
+      background: var(--panel);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand { font-weight: 700; font-size: 15px; letter-spacing: 0.3px; }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .badge.ready { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); }
+
+    .nav-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    button:hover { background: var(--card-hover); }
+
+    button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #cfe0ff;
+    }
+
+    .url-form { display: flex; gap: 6px; }
+
+    #url-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    #url-input:focus { border-color: var(--accent); }
+
+    .spaces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .pinned { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+
+    .tabs {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+
+    .tab-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 9px;
+      border-radius: 9px;
+      background: var(--card);
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .tab-item:hover { background: var(--card-hover); }
+    .tab-item.active { background: var(--accent-soft); border-color: var(--accent); }
+
+    .tab-meta { min-width: 0; flex: 1; }
+
+    .tab-domain {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-url {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-close { padding: 2px 6px; border-radius: 6px; font-size: 11px; line-height: 1.2; }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .footer strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="brand-row">
+      <div class="brand">Oxion</div>
+      <div id="adblock-status" class="badge">AdBlock…</div>
+    </div>
+
+    <div class="nav-row">
+      <button id="btn-back" title="Назад (Alt+←)">←</button>
+      <button id="btn-forward" title="Вперёд (Alt+→)">→</button>
+      <button id="btn-reload" title="Обновить (Ctrl+R)">↻</button>
+      <button id="btn-new-tab" title="Новая вкладка (Ctrl+T)">+</button>
+    </div>
+
+    <form id="url-form" class="url-form">
+      <input
+        id="url-input"
+        type="text"
+        placeholder="URL или запрос (Ctrl+L)"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="submit">Go</button>
+    </form>
+
+    <div class="spaces" id="spaces">
+      <button data-space="Дом">Дом</button>
+      <button data-space="Работа">Работа</button>
+      <button data-space="Игры">Игры</button>
+    </div>
+
+    <div class="section-title">Закреплённые</div>
+    <div class="pinned">
+      <button data-pinned="https://github.com">GitHub</button>
+      <button data-pinned="https://store.steampowered.com">Steam</button>
+      <button data-pinned="https://www.youtube.com">YouTube</button>
+      <button data-pinned="https://doc.rust-lang.org">Rust Docs</button>
+    </div>
+
+    <div class="section-title">Вкладки</div>
+    <div id="tabs" class="tabs"></div>
+
+    <div class="footer">
+      <span>Блоков: <strong id="blocked-count">0</strong></span>
+      <button id="btn-split" title="Разделить экран">Split</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const post = (payload) => {
+        if (window.ipc && typeof window.ipc.postMessage === "function") {
+          window.ipc.postMessage(JSON.stringify(payload));
+        }
+      };
+
+      const urlForm = document.getElementById("url-form");
+      const urlInput = document.getElementById("url-input");
+      const tabsContainer = document.getElementById("tabs");
+      const blockedEl = document.getElementById("blocked-count");
+      const badgeEl = document.getElementById("adblock-status");
+      const splitBtn = document.getElementById("btn-split");
+
+      let latestState = null;
+
+      document.getElementById("btn-back").addEventListener("click", () => post({ cmd: "go_back" }));
+      document.getElementById("btn-forward").addEventListener("click", () => post({ cmd: "go_forward" }));
+      document.getElementById("btn-reload").addEventListener("click", () => post({ cmd: "reload" }));
+      document.getElementById("btn-new-tab").addEventListener("click", () => post({ cmd: "new_tab" }));
+      splitBtn.addEventListener("click", () => post({ cmd: "toggle_split" }));
+
+      urlForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const value = urlInput.value.trim();
+        if (!value) return;
+        post({ cmd: "navigate", input: value });
+      });
+
+      document.querySelectorAll("[data-space]").forEach((btn) => {
+        btn.addEventListener("click", () => post({ cmd: "switch_space", space: btn.dataset.space }));
+      });
+
+      document.querySelectorAll("[data-pinned]").forEach((btn) => {
+        btn.addEventListener("click", () => post({ cmd: "open_pinned", url: btn.dataset.pinned }));
+      });
+
+      window.addEventListener("keydown", (e) => {
+        const key = e.key.toLowerCase();
+        if (e.ctrlKey && !e.altKey && !e.metaKey) {
+          if (key === "l") {
+            e.preventDefault();
+            urlInput.focus();
+            urlInput.select();
+          } else if (key === "t") {
+            e.preventDefault();
+            post({ cmd: "new_tab" });
+          } else if (key === "w") {
+            e.preventDefault();
+            if (latestState && latestState.active_tab_id != null) {
+              post({ cmd: "close_tab", id: latestState.active_tab_id });
+            }
+          } else if (key === "r") {
+            e.preventDefault();
+            post({ cmd: "reload" });
+          }
+        } else if (e.altKey && e.key === "ArrowLeft") {
+          e.preventDefault();
+          post({ cmd: "go_back" });
+        } else if (e.altKey && e.key === "ArrowRight") {
+          e.preventDefault();
+          post({ cmd: "go_forward" });
+        }
+      });
+
+      window.updateBlockedCount = function (count) {
+        blockedEl.textContent = String(count ?? 0);
+      };
+
+      window.renderState = function (state) {
+        if (!state) return;
+        latestState = state;
+
+        blockedEl.textContent = String(state.blocked_count ?? 0);
+        badgeEl.textContent = state.adblock_ready ? "AdBlock ON" : "AdBlock…";
+        badgeEl.classList.toggle("ready", Boolean(state.adblock_ready));
+        splitBtn.classList.toggle("active", Boolean(state.split_mode));
+
+        document.querySelectorAll("[data-space]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.space === state.active_space);
+        });
+
+        const spaceTabs = (state.tabs || []).filter((t) => t.space === state.active_space);
+        const activeTab = spaceTabs.find((t) => t.id === state.active_tab_id) || spaceTabs[0];
+
+        if (activeTab && document.activeElement !== urlInput) {
+          urlInput.value = activeTab.url || "";
+        }
+
+        tabsContainer.innerHTML = "";
+        for (const tab of spaceTabs) {
+          const item = document.createElement("div");
+          item.className = "tab-item" + (tab.id === state.active_tab_id ? " active" : "");
+
+          const meta = document.createElement("div");
+          meta.className = "tab-meta";
+
+          const domain = document.createElement("div");
+          domain.className = "tab-domain";
+          domain.textContent = tab.domain || "Новая вкладка";
+
+          const url = document.createElement("div");
+          url.className = "tab-url";
+          url.textContent = tab.url || "";
+
+          meta.appendChild(domain);
+          meta.appendChild(url);
+
+          const closeBtn = document.createElement("button");
+          closeBtn.className = "tab-close";
+          closeBtn.textContent = "×";
+          closeBtn.title = "Закрыть вкладку";
+          closeBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            post({ cmd: "close_tab", id: tab.id });
+          });
+
+          item.appendChild(meta);
+          item.appendChild(closeBtn);
+          item.addEventListener("click", () => post({ cmd: "select_tab", id: tab.id }));
+          tabsContainer.appendChild(item);
+        }
+      };
+
+      post({ cmd: "ready" });
+    })();
+  </script>
+</body>
+</html>
