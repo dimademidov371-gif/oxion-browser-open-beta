@@ -1183,10 +1183,15 @@ fn main() {
                         push_state(&g, &ui_webview, &settings_win);
                     }
                     UiCommand::ClearSessionCache => {
-                        let g = shared_state.lock().unwrap();
-                        let _ = fs::remove_file(&g.paths.session);
-                        let _ = fs::remove_file(&g.paths.engine_bin);
-                        push_state(&g, &ui_webview, &settings_win);
+                        let engine_bin = {
+                            let mut g = shared_state.lock().unwrap();
+                            let _ = fs::remove_file(&g.paths.session);
+                            let _ = fs::remove_file(&g.paths.engine_bin);
+                            g.adblock.clear();
+                            push_state(&g, &ui_webview, &settings_win);
+                            g.paths.engine_bin.clone()
+                        };
+                        spawn_adblock_loader(proxy.clone(), engine_bin);
                     }
                     UiCommand::OpenProfileFolder => {
                         let g = shared_state.lock().unwrap();
