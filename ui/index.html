@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Oxion UI</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #10141f;
+      --panel-2: #161b29;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #06b6d4;
+      --radius: 12px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Segoe UI, system-ui, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+    svg.ico {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      transition: transform 0.25s var(--ease-spring);
+    }
+
+    .sidebar {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      overflow: hidden;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, var(--panel)), var(--panel) 32%);
+      border-right: 1px solid color-mix(in srgb, var(--accent-2) 30%, var(--border));
+      box-shadow: inset -1px 0 0 color-mix(in srgb, var(--accent) 22%, transparent);
+      transform: translateX(0);
+      opacity: 1;
+      transition: padding 0.28s var(--ease-out), transform 0.48s var(--ease-out), opacity 0.36s ease;
+    }
+    body.intro-active .sidebar {
+      transform: translateX(-14px);
+      opacity: 0.35;
+    }
+
+    .brand-bar {
+      justify-content: space-between;
+      cursor: grab;
+      padding: 4px 6px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-bar:active { cursor: grabbing; }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent-2);
+      box-shadow: 0 0 12px var(--accent-2);
+      flex-shrink: 0;
+      animation: dotPulse 2.4s ease-in-out infinite;
+    }
+    .row { display: flex; gap: 6px; align-items: center; max-width: 100%; }
+    .win-btns { display: flex; gap: 4px; flex-shrink: 0; }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: color-mix(in srgb, var(--panel-2) 88%, transparent);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) - 3px);
+      padding: 7px 9px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      transition:
+        border-color 0.18s var(--ease-out),
+        background 0.22s var(--ease-out),
+        box-shadow 0.22s var(--ease-out),
+        transform 0.16s var(--ease-spring);
+    }
+    .btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 20%, color-mix(in srgb, var(--accent-2) 22%, transparent) 50%, transparent 80%);
+      transform: translateX(-120%);
+      transition: transform 0.45s var(--ease-out);
+      pointer-events: none;
+    }
+    .btn:hover {
+      border-color: color-mix(in srgb, var(--accent-2) 62%, var(--border));
+      box-shadow: 0 0 14px color-mix(in srgb, var(--accent-2) 20%, transparent);
+      transform: translateY(-1px);
+    }
+    .btn:hover::after { transform: translateX(120%); }
+    .btn:active { transform: scale(0.95); }
+    .btn.active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 24%, var(--panel-2));
+      box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 34%, transparent);
+    }
+    #btn_back:hover svg.ico { transform: translateX(-2px); }
+    #btn_fwd:hover svg.ico { transform: translateX(2px); }
+    #btn_new:hover svg.ico { transform: rotate(90deg); }
+    .btn.spinning svg.ico { animation: spinReload 0.65s var(--ease-out); }
+
+    #btn_cfg:hover svg.ico { transform: rotate(55deg) scale(1.08); }
+    #btn_cfg.opening {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 20px color-mix(in srgb, var(--accent-2) 48%, transparent);
+      animation: cfgPulse 0.55s var(--ease-out);
+    }
+    #btn_cfg.opening svg.ico { animation: spinGear 0.6s var(--ease-spring); }
+
+    .nav-wrap { position: relative; display: flex; flex-direction: column; }
+    .url-input {
+      width: 100%;
+      background: color-mix(in srgb, var(--bg) 90%, var(--panel-2));
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) - 3px);
+      padding: 8px 10px;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.2s var(--ease-out), box-shadow 0.22s var(--ease-out), background 0.2s var(--ease-out);
+    }
+    .url-input:focus {
+      border-color: var(--accent-2);
+      background: color-mix(in srgb, var(--bg) 96%, var(--panel-2));
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-2) 22%, transparent);
+    }
+    .nav-progress {
+      position: absolute;
+      left: 2px;
+      right: 2px;
+      bottom: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), #ffffff);
+      box-shadow: 0 0 10px var(--accent-2);
+      transform: scaleX(0);
+      transform-origin: left center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .nav-progress.loading {
+      opacity: 1;
+      animation: navLoad 1.05s var(--ease-out) forwards;
+    }
+
+    .spaces { display: flex; gap: 4px; flex-wrap: wrap; }
+    .pinned { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .pin-btn { padding: 7px 4px; font-size: 11px; flex-direction: column; gap: 3px; overflow: hidden; }
+    .pin-btn:hover .favicon { transform: scale(1.14) translateY(-1px); }
+
+    .tabs {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 2px;
+    }
+    .tab {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      padding: 8px 10px;
+      max-height: 44px;
+      border-radius: calc(var(--radius) - 2px);
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      max-width: 100%;
+      overflow: hidden;
+      transition:
+        background 0.2s var(--ease-out),
+        border-color 0.2s var(--ease-out),
+        color 0.18s var(--ease-out),
+        transform 0.18s var(--ease-spring);
+    }
+    .tab::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 20%;
+      bottom: 20%;
+      width: 3px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--accent-2), var(--accent));
+      transform: scaleY(0);
+      transition: transform 0.24s var(--ease-spring);
+    }
+    .tab:hover {
+      background: color-mix(in srgb, var(--panel-2) 68%, transparent);
+      color: var(--text);
+      transform: translateX(2px);
+    }
+    .tab.active {
+      color: var(--text);
+      background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent-2) 12%, transparent));
+      border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+      box-shadow: inset 0 0 18px color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+    .tab.active::before { transform: scaleY(1); }
+
+    .tab.opening {
+      animation: tabOpen 0.34s var(--ease-spring) both;
+      border-color: color-mix(in srgb, var(--accent-2) 62%, transparent);
+      box-shadow: 0 0 16px color-mix(in srgb, var(--accent-2) 24%, transparent);
+    }
+    .tab.closing {
+      pointer-events: none;
+      animation: tabClose 0.26s var(--ease-out) forwards;
+    }
+
+    .favicon {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--panel-2);
+      transition: transform 0.22s var(--ease-spring);
+    }
+    .tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
+
+    .engine-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      border-radius: calc(var(--radius) - 4px);
+      background: color-mix(in srgb, var(--bg) 78%, var(--panel-2));
+      border: 1px solid var(--border);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .engine-pill {
+      color: var(--accent-2);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: text-shadow 0.25s ease;
+    }
+    .engine-pill.pulse {
+      text-shadow: 0 0 14px var(--accent-2);
+      animation: pillFlash 0.45s var(--ease-out);
+    }
+
+    .footer { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding-top: 6px; border-top: 1px solid var(--border); flex-shrink: 0; }
+
+    .sidebar.collapsed { padding: 8px 6px; align-items: center; }
+    .sidebar.collapsed .hide-on-collapse, .sidebar.collapsed .btn-label, .sidebar.collapsed .win-btns { display: none !important; }
+    .sidebar.collapsed .brand-bar { justify-content: center; width: 100%; padding: 4px 0 6px; }
+    .sidebar.collapsed .row { flex-direction: column; width: 100%; gap: 5px; }
+    .sidebar.collapsed .btn { width: 100%; max-width: 44px; padding: 7px 0; }
+    .sidebar.collapsed .tabs { width: 100%; align-items: center; padding-right: 0; }
+    .sidebar.collapsed .tab { width: 100%; max-width: 44px; justify-content: center; padding: 7px 4px; gap: 0; }
+    .sidebar.collapsed .tab::before { display: none; }
+    .sidebar.collapsed .tab-title { display: none; }
+    .sidebar.collapsed .footer { grid-template-columns: 1fr; width: 100%; justify-items: center; gap: 5px; }
+
+    .intro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 75% 60% at 50% 42%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 65%),
+        radial-gradient(circle at 14% 86%, color-mix(in srgb, var(--accent-2) 22%, transparent), transparent 45%),
+        radial-gradient(circle at 88% 18%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 45%),
+        var(--bg);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+    .intro-crt {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(2, 6, 23, 0.28) 4px);
+      opacity: 0.72;
+    }
+    .intro-vignette { position: absolute; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.85); }
+    .intro-reticle {
+      position: absolute; width: min(560px, 86vw); height: min(560px, 86vw); z-index: 2; pointer-events: none;
+      opacity: 0.42; transition: transform 0.6s ease, opacity 0.4s ease;
+    }
+    .reticle-cw { transform-origin: 200px 200px; animation: reticleSpinCw 24s linear infinite; }
+    .reticle-ccw { transform-origin: 200px 200px; animation: reticleSpinCcw 16s linear infinite; }
+    .intro-gate {
+      position: absolute; left: 0; right: 0; height: 50%;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 96%, var(--bg)), var(--bg));
+      z-index: 4; pointer-events: none; opacity: 0;
+      transition: transform 0.65s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.25s ease;
+    }
+    .intro-gate.top { top: 0; border-bottom: 1px solid color-mix(in srgb, var(--accent-2) 55%, transparent); }
+    .intro-gate.bottom { bottom: 0; border-top: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+    .intro-core {
+      position: relative; z-index: 5; width: min(500px, 92vw);
+      display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 32px 44px 28px;
+      border-radius: 22px; border: 1px solid color-mix(in srgb, var(--accent-2) 45%, transparent);
+      background: linear-gradient(160deg, color-mix(in srgb, var(--panel) 92%, var(--accent) 16%), color-mix(in srgb, var(--bg) 96%, transparent));
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 32px 90px rgba(0, 0, 0, 0.8), inset 0 0 48px color-mix(in srgb, var(--accent-2) 14%, transparent);
+      backdrop-filter: blur(12px);
+      transition: transform 0.36s var(--ease-out), opacity 0.34s ease, filter 0.36s ease;
+    }
+    .intro-core::before, .intro-core::after {
+      content: ""; position: absolute; width: 28px; height: 28px; border-color: var(--accent-2); pointer-events: none;
+    }
+    .intro-core::before { top: -1px; left: -1px; border-top: 2.5px solid; border-left: 2.5px solid; border-top-left-radius: 12px; }
+    .intro-core::after { bottom: -1px; right: -1px; border-bottom: 2.5px solid; border-right: 2.5px solid; border-bottom-right-radius: 12px; }
+    .intro-top-row { width: 100%; display: flex; justify-content: space-between; font-size: 10px; font-family: Consolas, monospace; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .intro-badge { font-size: 11px; font-weight: 800; letter-spacing: 0.3em; color: var(--accent-2); text-transform: uppercase; text-shadow: 0 0 18px color-mix(in srgb, var(--accent-2) 70%, transparent); }
+    .intro-logo {
+      position: relative; font-size: clamp(46px, 7.6vw, 88px); font-weight: 950; letter-spacing: 0.34em; text-indent: 0.34em; line-height: 1.04;
+      background: linear-gradient(100deg, #ffffff 0%, var(--accent-2) 48%, var(--accent) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 32px color-mix(in srgb, var(--accent) 68%, transparent));
+    }
+    .intro-logo::before, .intro-logo::after { content: "OXION"; position: absolute; inset: 0; background: none; -webkit-background-clip: initial; background-clip: initial; opacity: 0; pointer-events: none; }
+    .intro-logo::before { color: var(--accent-2); transform: translateX(-4px); }
+    .intro-logo::after { color: #f43f5e; transform: translateX(4px); }
+    .intro-bar { width: 100%; height: 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); overflow: hidden; border: 1px solid rgba(148, 163, 184, 0.12); }
+    .intro-bar-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2), #ffffff); box-shadow: 0 0 20px var(--accent-2); transition: width 0.25s ease; }
+    .intro-telemetry { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 11px; color: var(--muted); font-family: Consolas, monospace; }
+    .intro-pct { color: var(--accent-2); font-weight: 700; }
+    .intro-actions { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
+    .intro-hint { font-size: 10px; color: var(--muted); font-family: Consolas, monospace; opacity: 0.78; }
+
+    .intro-splash[data-style="cyber_scan"]::after {
+      content: ""; position: absolute; left: 0; right: 0; height: 130px; z-index: 3; pointer-events: none;
+      background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent-2) 30%, transparent), transparent);
+      animation: scanBeam 1.45s ease-in-out infinite;
+    }
+    .intro-splash[data-style="cyber_scan"] .intro-logo::before,
+    .intro-splash[data-style="cyber_scan"] .intro-logo::after { animation: glitchJitter 2.1s steps(2, end) infinite; }
+    .intro-splash[data-style="pulse_core"] .intro-reticle { opacity: 0.85; transform: scale(1.04); }
+    .intro-splash[data-style="pulse_core"] .intro-core { animation: corePulse 1.15s ease-in-out infinite alternate; }
+    .intro-splash[data-style="split_gate"] .intro-gate { opacity: 1; }
+    .intro-splash[data-style="split_gate"] .intro-logo { letter-spacing: 0.48em; text-indent: 0.48em; transition: letter-spacing 0.55s ease, text-indent 0.55s ease; }
+
+    .intro-splash.leaving .intro-core { transform: scale(0.9) translateY(-10px); opacity: 0; filter: blur(10px); }
+    .intro-splash.leaving .intro-reticle { transform: scale(1.25); opacity: 0; }
+    .intro-splash.leaving[data-style="split_gate"] .intro-gate.top { transform: translateY(-100%); }
+    .intro-splash.leaving[data-style="split_gate"] .intro-gate.bottom { transform: translateY(100%); }
+    .intro-splash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    @keyframes dotPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: 0.72; } }
+    @keyframes spinReload { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinGear { from { transform: rotate(0deg) scale(1); } 55% { transform: rotate(165deg) scale(1.16); } to { transform: rotate(180deg) scale(1); } }
+    @keyframes cfgPulse {
+      0% { transform: scale(0.96); }
+      45% { transform: scale(1.03) translateY(-1px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    @keyframes navLoad {
+      0% { transform: scaleX(0.05); opacity: 1; }
+      65% { transform: scaleX(0.84); opacity: 1; }
+      100% { transform: scaleX(1); opacity: 0; }
+    }
+    @keyframes tabOpen {
+      0% { opacity: 0; max-height: 0; transform: translateX(-18px) scale(0.94); padding-top: 0; padding-bottom: 0; }
+      60% { opacity: 1; max-height: 44px; transform: translateX(4px) scale(1.01); }
+      100% { opacity: 1; max-height: 44px; transform: translateX(0) scale(1); }
+    }
+    @keyframes tabClose {
+      0% { opacity: 1; max-height: 44px; transform: translateX(0) scale(1); padding-top: 8px; padding-bottom: 8px; margin-bottom: 0; }
+      55% { opacity: 0; transform: translateX(22px) scale(0.94); }
+      100% { opacity: 0; max-height: 0; transform: translateX(22px) scale(0.92); padding-top: 0; padding-bottom: 0; margin-bottom: -5px; border-width: 0; }
+    }
+    @keyframes pillFlash {
+      0% { transform: scale(0.92); filter: brightness(1.6); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    @keyframes scanBeam { 0% { top: -150px; } 100% { top: 100%; } }
+    @keyframes reticleSpinCw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes reticleSpinCcw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes corePulse {
+      from { box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 36%, transparent), 0 0 0 1px color-mix(in srgb, var(--accent-2) 34%, transparent); }
+      to { box-shadow: 0 0 84px color-mix(in srgb, var(--accent-2) 60%, transparent), 0 0 0 1px color-mix(in srgb, var(--accent) 75%, transparent); }
+    }
+    @keyframes glitchJitter {
+      0%, 90%, 100% { opacity: 0; }
+      92% { opacity: 0.78; clip-path: inset(10% 0 60% 0); }
+      95% { opacity: 0.68; clip-path: inset(62% 0 8% 0); }
+    }
+  </style>
+</head>
+<body class="intro-active">
+  <div id="intro_splash" class="intro-splash" data-style="cyber_scan">
+    <canvas id="intro_canvas" class="intro-canvas"></canvas>
+    <div class="intro-crt"></div>
+    <div class="intro-vignette"></div>
+
+    <svg class="intro-reticle" viewBox="0 0 400 400" aria-hidden="true">
+      <g class="reticle-cw">
+        <circle cx="200" cy="200" r="176" fill="none" stroke="rgba(6,182,212,0.26)" stroke-width="1" stroke-dasharray="14 10 4 10" />
+        <path d="M200 12 A188 188 0 0 1 368 135" fill="none" stroke="rgba(99,102,241,0.55)" stroke-width="2" />
+        <path d="M32 265 A188 188 0 0 1 200 388" fill="none" stroke="rgba(6,182,212,0.55)" stroke-width="2" />
+      </g>
+      <g class="reticle-ccw">
+        <circle cx="200" cy="200" r="142" fill="none" stroke="rgba(99,102,241,0.32)" stroke-width="1" stroke-dasharray="6 14" />
+        <line x1="200" y1="36" x2="200" y2="62" stroke="rgba(6,182,212,0.7)" stroke-width="2" />
+        <line x1="200" y1="338" x2="200" y2="364" stroke="rgba(6,182,212,0.7)" stroke-width="2" />
+      </g>
+    </svg>
+
+    <div class="intro-gate top"></div>
+    <div class="intro-gate bottom"></div>
+
+    <div class="intro-core">
+      <div class="intro-top-row">
+        <span>RUST // TAO · WRY · ADBLOCK</span>
+        <span id="intro_mode_label">CYBER SCAN</span>
+      </div>
+      <div class="intro-badge">OXION // ENGINE v0.2</div>
+      <div class="intro-logo">OXION</div>
+      <div class="intro-bar"><div class="intro-bar-fill" id="intro_bar_fill"></div></div>
+      <div class="intro-telemetry">
+        <span id="intro_status">Инициализация ядра...</span>
+        <span class="intro-pct" id="intro_pct">0%</span>
+      </div>
+      <div class="intro-actions">
+        <span class="intro-hint">SPACE / ESC — пропустить</span>
+        <button class="btn" id="btn_skip_intro" type="button">Пропустить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sidebar" class="sidebar">
+    <div class="row brand-bar" id="win_bar">
+      <span class="hide-on-collapse brand-mark"><span class="brand-dot"></span>Oxion</span>
+      <div class="win-btns">
+        <button class="btn" id="btn_min" title="Свернуть" style="padding:4px 7px;">—</button>
+        <button class="btn" id="btn_max" title="Развернуть" style="padding:4px 7px;">□</button>
+        <button class="btn" id="btn_close" title="Закрыть" style="padding:4px 7px;">×</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="btn" id="btn_back" title="Назад"><svg class="ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="btn" id="btn_fwd" title="Вперёд"><svg class="ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button class="btn" id="btn_reload" title="Обновить"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+      <button class="btn hide-on-collapse" id="btn_new" style="margin-left:auto;" title="Новая вкладка">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="btn-label">Новая</span>
+      </button>
+    </div>
+
+    <form id="nav_form" class="nav-wrap hide-on-collapse">
+      <input id="url_input" class="url-input" type="text" placeholder="Адрес или запрос..." />
+      <div id="nav_progress" class="nav-progress"></div>
+    </form>
+
+    <div class="spaces hide-on-collapse" id="spaces"></div>
+    <div class="pinned hide-on-collapse" id="pinned"></div>
+    <div class="tabs" id="tabs"></div>
+
+    <div class="engine-strip hide-on-collapse">
+      <span>Engine v0.2</span>
+      <span class="engine-pill" id="theme_badge">CYBER DARK</span>
+    </div>
+
+    <div class="footer">
+      <button class="btn" id="btn_ab" title="AdBlock"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z"/></svg><span class="btn-label">AB</span></button>
+      <button class="btn" id="btn_split" title="Split View"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span class="btn-label">Split</span></button>
+      <button class="btn" id="btn_cfg" title="Настройки"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg><span class="btn-label">Cfg</span></button>
+    </div>
+  </div>
+
+  <script>
+    const send = (payload) => window.ipc?.postMessage(JSON.stringify(payload));
+    const PINNED = [
+      { name: 'GitHub', url: 'https://github.com' },
+      { name: 'YouTube', url: 'https://www.youtube.com' },
+      { name: 'Google', url: 'https://www.google.com' },
+      { name: 'Rust', url: 'https://doc.rust-lang.org' }
+    ];
+
+    let currentState = null;
+    let lastSpace = null;
+    let knownTabIds = new Set();
+    let closingTabIds = new Set();
+    let hasRenderedOnce = false;
+    let introFinished = false;
+    let introTimer = null;
+    let introHideTimer = null;
+    let introRaf = null;
+    let introStartTs = 0;
+    let activeShortcuts = {
+      toggle_sidebar: 'Ctrl+B',
+      new_tab: 'Ctrl+T',
+      toggle_split: 'Ctrl+Shift+S',
+      open_settings: 'Ctrl+Comma'
+    };
+
+    const particles = Array.from({ length: 42 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.00028,
+      vy: -0.00018 - Math.random() * 0.00045,
+      r: 1 + (i % 3) * 0.7,
+      cyan: i % 2 === 0
+    }));
+
+    function triggerNavProgress() {
+      const bar = document.getElementById('nav_progress');
+      if (!bar) return;
+      bar.classList.remove('loading');
+      void bar.offsetWidth;
+      bar.classList.add('loading');
+    }
+
+    function triggerSettingsAnim() {
+      const btn = document.getElementById('btn_cfg');
+      if (!btn) return;
+      btn.classList.remove('opening');
+      void btn.offsetWidth;
+      btn.classList.add('opening');
+      setTimeout(() => btn.classList.remove('opening'), 620);
+    }
+
+    function startIntroCanvas(durationMs = 1900) {
+      const canvas = document.getElementById('intro_canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const pctEl = document.getElementById('intro_pct');
+      const fillEl = document.getElementById('intro_bar_fill');
+      const statusEl = document.getElementById('intro_status');
+      introStartTs = performance.now();
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+        canvas.height = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize, { once: true });
+
+      const stages = [
+        [0.0, 'Инициализация ядра...'],
+        [0.26, 'Чтение конфигурации и пространств...'],
+        [0.54, 'Активация AdBlock и фильтров...'],
+        [0.80, 'Синхронизация WebView...'],
+        [0.96, 'Готово к запуску']
+      ];
+
+      function frame(now) {
+        if (introFinished) return;
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        const elapsed = now - introStartTs;
+        const t = Math.min(1, elapsed / durationMs);
+        const eased = 1 - Math.pow(1 - t, 2.4);
+
+        ctx.clearRect(0, 0, w, h);
+
+        const horizon = h * 0.56;
+        const shift = (elapsed * 0.03) % 44;
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.10)';
+        ctx.lineWidth = 1;
+        for (let i = -12; i <= 12; i++) {
+          const topX = w * 0.5 + i * 26;
+          const botX = w * 0.5 + i * 115;
+          ctx.beginPath();
+          ctx.moveTo(topX, horizon);
+          ctx.lineTo(botX, h);
+          ctx.stroke();
+        }
+        for (let r = 0; r < 9; r++) {
+          const p = ((r + shift / 44) / 9);
+          const y = horizon + Math.pow(p, 1.8) * (h - horizon);
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        for (const pt of particles) {
+          pt.x += pt.vx * 16;
+          pt.y += pt.vy * 16;
+          if (pt.y < -0.05) { pt.y = 1.05; pt.x = Math.random(); }
+          if (pt.x < -0.05) pt.x = 1.05;
+          if (pt.x > 1.05) pt.x = -0.05;
+          ctx.fillStyle = pt.cyan ? 'rgba(6, 182, 212, 0.55)' : 'rgba(99, 102, 241, 0.55)';
+          ctx.beginPath();
+          ctx.arc(pt.x * w, pt.y * h, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const pct = Math.min(100, Math.round(eased * 100));
+        if (pctEl) pctEl.textContent = pct + '%';
+        if (fillEl) fillEl.style.width = pct + '%';
+        const stage = [...stages].reverse().find(([at]) => t >= at);
+        if (statusEl && stage) statusEl.textContent = stage[1];
+
+        introRaf = requestAnimationFrame(frame);
+      }
+      introRaf = requestAnimationFrame(frame);
+    }
+
+    function applyIntroStyle(style) {
+      const splash = document.getElementById('intro_splash');
+      const label = document.getElementById('intro_mode_label');
+      const clean = style || 'cyber_scan';
+      if (splash) splash.dataset.style = clean;
+      if (label) label.textContent = clean.replace('_', ' ').toUpperCase();
+    }
+
+    function finishIntro(immediate = false) {
+      clearTimeout(introTimer);
+      clearTimeout(introHideTimer);
+      cancelAnimationFrame(introRaf);
+      const splash = document.getElementById('intro_splash');
+      if (!introFinished) {
+        introFinished = true;
+        send({ cmd: 'intro_done' });
+      }
+      document.body.classList.remove('intro-active');
+      if (!splash) return;
+      if (immediate) {
+        splash.classList.add('leaving', 'done');
+        splash.style.display = 'none';
+        return;
+      }
+      const pctEl = document.getElementById('intro_pct');
+      const fillEl = document.getElementById('intro_bar_fill');
+      if (pctEl) pctEl.textContent = '100%';
+      if (fillEl) fillEl.style.width = '100%';
+      splash.classList.add('leaving');
+      const delay = splash.dataset.style === 'split_gate' ? 680 : 420;
+      introHideTimer = setTimeout(() => {
+        splash.classList.add('done');
+        splash.style.display = 'none';
+      }, delay);
+    }
+
+    const initIntro = window.__OXION_INITIAL_INTRO__ || { show: true, style: 'cyber_scan' };
+    applyIntroStyle(initIntro.style);
+    if (initIntro.show === false) {
+      finishIntro(true);
+    } else {
+      startIntroCanvas(1900);
+      introTimer = setTimeout(() => finishIntro(false), 1950);
+    }
+
+    function spaceIcon(idx) {
+      if (idx === 0) return '<svg class="ico" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>';
+      if (idx === 1) return '<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>';
+      return '<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/></svg>';
+    }
+
+    function faviconUrl(domain) {
+      if (!domain || domain.startsWith('oxion://')) return '';
+      return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`;
+    }
+
+    function formatHotkey(e) {
+      const parts = [];
+      if (e.ctrlKey || e.metaKey) parts.push('Ctrl');
+      if (e.shiftKey) parts.push('Shift');
+      if (e.altKey) parts.push('Alt');
+      const k = e.key === ',' ? 'Comma' : e.key.toUpperCase();
+      if (!['CONTROL', 'SHIFT', 'ALT', 'META'].includes(k)) parts.push(k);
+      return parts.join('+');
+    }
+
+    function animateCloseTab(tabId, btnEl) {
+      const id = Number(tabId);
+      if (closingTabIds.has(id)) return;
+      closingTabIds.add(id);
+
+      const tabEl = btnEl?.closest('.tab');
+      const commitClose = () => {
+        closingTabIds.delete(id);
+        send({ cmd: 'close_tab', id });
+      };
+
+      if (!tabEl) {
+        commitClose();
+        return;
+      }
+
+      tabEl.classList.remove('opening');
+      tabEl.classList.add('closing');
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        commitClose();
+      };
+      tabEl.addEventListener('animationend', finish, { once: true });
+      setTimeout(finish, 320);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!introFinished && (e.key === 'Escape' || e.key === ' ')) {
+        e.preventDefault();
+        finishIntro(false);
+        return;
+      }
+      const combo = formatHotkey(e);
+      if (combo === activeShortcuts.toggle_sidebar) { e.preventDefault(); send({ cmd: 'toggle_sidebar' }); }
+      else if (combo === activeShortcuts.new_tab) { e.preventDefault(); send({ cmd: 'new_tab' }); }
+      else if (combo === activeShortcuts.toggle_split) { e.preventDefault(); send({ cmd: 'toggle_split' }); }
+      else if (combo === activeShortcuts.open_settings) { e.preventDefault(); triggerSettingsAnim(); send({ cmd: 'open_settings' }); }
+    });
+
+    window.renderState = (state) => {
+      currentState = state;
+      const s = state.settings || {};
+      if (s.shortcuts) activeShortcuts = { ...activeShortcuts, ...s.shortcuts };
+      applyIntroStyle(s.intro_style || 'cyber_scan');
+      if (s.show_intro === false && !introFinished) {
+        finishIntro(true);
+      }
+      document.documentElement.style.setProperty('--accent', s.accent_color || '#6366f1');
+      document.documentElement.style.setProperty('--radius', (s.corner_radius || 12) + 'px');
+      document.getElementById('sidebar').classList.toggle('collapsed', !!state.sidebar_collapsed);
+
+      const spaceChanged = lastSpace !== null && lastSpace !== state.active_space;
+      lastSpace = state.active_space;
+
+      const spacesList = (Array.isArray(s.spaces) && s.spaces.length) ? s.spaces : ['Дом', 'Работа', 'Игры'];
+      const spacesEl = document.getElementById('spaces');
+      spacesEl.innerHTML = spacesList.map((sp, idx) =>
+        `<button class="btn ${state.active_space === sp ? 'active' : ''}" data-space="${sp}">${spaceIcon(idx)}<span>${sp}</span></button>`
+      ).join('');
+      spacesEl.querySelectorAll('button').forEach(b => {
+        b.onclick = () => send({ cmd: 'switch_space', space: b.dataset.space });
+      });
+
+      const pinnedEl = document.getElementById('pinned');
+      pinnedEl.innerHTML = PINNED.map(p => {
+        const dom = new URL(p.url).hostname;
+        return `<button class="btn pin-btn" data-url="${p.url}"><img class="favicon" src="${faviconUrl(dom)}" onerror="this.style.display='none'" /><span>${p.name}</span></button>`;
+      }).join('');
+      pinnedEl.querySelectorAll('button').forEach(b => {
+        b.onclick = () => {
+          triggerNavProgress();
+          send({ cmd: 'open_pinned', url: b.dataset.url });
+        };
+      });
+
+      const activeTab = (state.tabs || []).find(t => t.id === state.active_tab_id);
+      const urlInput = document.getElementById('url_input');
+      if (activeTab && document.activeElement !== urlInput) urlInput.value = activeTab.url || '';
+
+      const tabsEl = document.getElementById('tabs');
+      const spaceTabs = (state.tabs || []).filter(t => t.space === state.active_space);
+      const currentIds = new Set(spaceTabs.map(t => Number(t.id)));
+
+      tabsEl.innerHTML = spaceTabs.map((t, idx) => {
+        const id = Number(t.id);
+        const fav = faviconUrl(t.domain);
+        const isNew = hasRenderedOnce && !spaceChanged && !knownTabIds.has(id);
+        const isSwitch = spaceChanged;
+        const cls = [
+          'tab',
+          id === Number(state.active_tab_id) ? 'active' : '',
+          isNew ? 'opening' : '',
+          closingTabIds.has(id) ? 'closing' : ''
+        ].filter(Boolean).join(' ');
+        const styleAttr = isSwitch ? `style="animation:tabOpen 0.28s var(--ease-out) ${Math.min(idx * 35, 220)}ms both"` : '';
+        return `<div class="${cls}" data-id="${id}" title="${t.url}" ${styleAttr}>
+          ${fav ? `<img class="favicon" src="${fav}" onerror="this.style.display='none'" />` : '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>'}
+          <span class="tab-title">${t.domain || t.url}</span>
+          <button class="btn hide-on-collapse" data-close="${id}" style="padding:2px 6px;">×</button>
+        </div>`;
+      }).join('');
+
+      knownTabIds = currentIds;
+      hasRenderedOnce = true;
+
+      tabsEl.querySelectorAll('.tab').forEach(el => {
+        el.onclick = (e) => {
+          if (e.target.closest('[data-close]') || el.classList.contains('closing')) return;
+          send({ cmd: 'select_tab', id: Number(el.dataset.id) });
+        };
+      });
+      tabsEl.querySelectorAll('[data-close]').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          animateCloseTab(btn.dataset.close, btn);
+        };
+      });
+
+      const badge = document.getElementById('theme_badge');
+      badge.textContent = (s.theme || 'cyber_dark').replace('_', ' ').toUpperCase();
+      if (spaceChanged) {
+        badge.classList.remove('pulse');
+        void badge.offsetWidth;
+        badge.classList.add('pulse');
+      }
+      document.getElementById('btn_ab').classList.toggle('active', !!state.adblock_enabled);
+      document.getElementById('btn_split').classList.toggle('active', !!state.split_mode);
+    };
+
+    document.getElementById('btn_skip_intro').onclick = () => finishIntro(false);
+    document.getElementById('win_bar').onmousedown = (e) => { if (!e.target.closest('button')) send({ cmd: 'drag_window' }); };
+    document.getElementById('btn_min').onclick = () => send({ cmd: 'minimize_window' });
+    document.getElementById('btn_max').onclick = () => send({ cmd: 'toggle_maximize_window' });
+    document.getElementById('btn_close').onclick = () => send({ cmd: 'close_window' });
+    document.getElementById('btn_back').onclick = () => { triggerNavProgress(); send({ cmd: 'go_back' }); };
+    document.getElementById('btn_fwd').onclick = () => { triggerNavProgress(); send({ cmd: 'go_forward' }); };
+    document.getElementById('btn_reload').onclick = (e) => {
+      const btn = e.currentTarget;
+      btn.classList.remove('spinning');
+      void btn.offsetWidth;
+      btn.classList.add('spinning');
+      triggerNavProgress();
+      send({ cmd: 'reload' });
+    };
+    document.getElementById('btn_new').onclick = () => send({ cmd: 'new_tab' });
+    document.getElementById('btn_ab').onclick = () => send({ cmd: 'set_adblock_enabled', enabled: !(currentState && currentState.adblock_enabled) });
+    document.getElementById('btn_split').onclick = () => send({ cmd: 'toggle_split' });
+    document.getElementById('btn_cfg').onclick = () => { triggerSettingsAnim(); send({ cmd: 'open_settings' }); };
+    document.getElementById('nav_form').onsubmit = (e) => {
+      e.preventDefault();
+      triggerNavProgress();
+      send({ cmd: 'navigate', input: document.getElementById('url_input').value });
+    };
+
+    send({ cmd: 'ready' });
+  </script>
+</body>
+</html>

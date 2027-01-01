@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Oxion — Настройки</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #10141f;
+      --panel-2: #161b29;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #06b6d4;
+      --radius: 12px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 48%),
+        radial-gradient(circle at 10% 90%, color-mix(in srgb, var(--accent-2) 15%, transparent), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, Segoe UI, system-ui, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .titlebar {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 10px 0 14px;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, var(--panel)), var(--panel));
+      border-bottom: 1px solid color-mix(in srgb, var(--accent-2) 26%, var(--border));
+      cursor: grab;
+    }
+    .titlebar:active { cursor: grabbing; }
+    .titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .title-dot {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      background: var(--accent-2);
+      box-shadow: 0 0 10px var(--accent-2);
+    }
+    .win-actions { display: flex; gap: 5px; flex-shrink: 0; }
+    .win-btn {
+      width: 28px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--panel-2) 85%, transparent);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.15s var(--ease-spring);
+    }
+    .win-btn:hover { border-color: var(--accent-2); transform: translateY(-1px); }
+    .win-btn.close:hover { background: rgba(244, 63, 94, 0.24); border-color: #f43f5e; }
+
+    .shell {
+      height: calc(100% - 38px);
+      display: grid;
+      grid-template-columns: 215px 1fr;
+      animation: shellIn 0.34s var(--ease-out) both;
+    }
+    .nav {
+      padding: 12px 10px;
+      border-right: 1px solid color-mix(in srgb, var(--accent-2) 22%, var(--border));
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 9%, var(--panel)), var(--panel));
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow-y: auto;
+    }
+    .nav-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: calc(var(--radius) - 3px);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.2s var(--ease-out), color 0.18s var(--ease-out), transform 0.18s var(--ease-spring);
+    }
+    .nav-btn::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 20%;
+      bottom: 20%;
+      width: 3px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--accent-2), var(--accent));
+      transform: scaleY(0);
+      transition: transform 0.24s var(--ease-spring);
+    }
+    .nav-btn:hover { background: color-mix(in srgb, var(--panel-2) 72%, transparent); color: var(--text); transform: translateX(2px); }
+    .nav-btn.active {
+      color: var(--text);
+      background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent-2) 12%, transparent));
+      border-color: color-mix(in srgb, var(--accent) 58%, transparent);
+    }
+    .nav-btn.active::before { transform: scaleY(1); }
+
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+    .content {
+      flex: 1;
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel { display: none; flex-direction: column; gap: 10px; }
+    .panel.active { display: flex; animation: panelIn 0.24s var(--ease-out) both; }
+
+    .card {
+      padding: 12px 15px;
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--panel) 88%, var(--panel-2));
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.2s var(--ease-out);
+    }
+    .card:hover { border-color: color-mix(in srgb, var(--accent-2) 45%, var(--border)); }
+    .card-col { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+    .card-title { font-size: 13px; font-weight: 700; }
+    .card-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .control-row { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .val-badge { font-size: 11px; color: var(--accent-2); min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+
+    select, input[type="text"], input[type="color"], input[type="range"], textarea {
+      accent-color: var(--accent-2);
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    input[type="text"] { width: 260px; }
+    textarea { width: 100%; min-height: 82px; resize: vertical; }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.22s var(--ease-out);
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #fff;
+      transition: transform 0.24s var(--ease-spring);
+    }
+    .switch:checked { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .switch:checked::after { transform: translateX(20px); }
+
+    .footer {
+      padding: 10px 20px;
+      border-top: 1px solid var(--border);
+      background: color-mix(in srgb, var(--panel) 92%, var(--bg));
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease-spring), border-color 0.2s ease;
+    }
+    .btn:hover { border-color: var(--accent-2); transform: translateY(-1px); }
+    .btn.primary {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #05070c;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 58px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--panel-2) 92%, var(--accent-2) 8%);
+      border: 1px solid var(--accent-2);
+      font-size: 12px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.28s var(--ease-spring);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @keyframes shellIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes panelIn { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+  </style>
+</head>
+<body>
+  <header class="titlebar" id="titlebar">
+    <div class="titlebar-left">
+      <span class="title-dot"></span>
+      <span>Oxion — Настройки</span>
+    </div>
+    <div class="win-actions">
+      <button class="win-btn" id="btn_min" title="Свернуть">—</button>
+      <button class="win-btn" id="btn_max" title="Развернуть">□</button>
+      <button class="win-btn close" id="btn_close" title="Закрыть">×</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="nav">
+      <button class="nav-btn active" data-panel="appearance">Внешний вид</button>
+      <button class="nav-btn" data-panel="startup">Запуск и поиск</button>
+      <button class="nav-btn" data-panel="layout">Сайдбар и сплит</button>
+      <button class="nav-btn" data-panel="intro">Интро и HUD</button>
+      <button class="nav-btn" data-panel="privacy">AdBlock и приватность</button>
+      <button class="nav-btn" data-panel="network">Сеть и GPU</button>
+      <button class="nav-btn" data-panel="profile">Профиль и данные</button>
+    </aside>
+
+    <div class="workspace">
+      <main class="content">
+        <section class="panel active" id="panel-appearance">
+          <div class="card">
+            <div><div class="card-title">Тема оформления</div><div class="card-desc">Палитра домашней страницы и внедряемых стилей</div></div>
+            <select id="theme">
+              <option value="cyber_dark">cyber_dark</option>
+              <option value="midnight">midnight</option>
+              <option value="slate">slate</option>
+              <option value="neon_pulse">neon_pulse</option>
+              <option value="emerald_grid">emerald_grid</option>
+              <option value="amber_forge">amber_forge</option>
+            </select>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Акцентный цвет</div><div class="card-desc">Подсветка вкладок, рамок и выделений</div></div>
+            <input id="accent_color" type="color" value="#6366f1" />
+          </div>
+          <div class="card">
+            <div><div class="card-title">Скругление углов</div><div class="card-desc">Радиус кнопок и карточек</div></div>
+            <div class="control-row">
+              <input id="corner_radius" type="range" min="4" max="24" value="12" />
+              <span class="val-badge" id="corner_radius_val">12px</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-startup">
+          <div class="card">
+            <div><div class="card-title">Домашняя страница</div><div class="card-desc">URL или oxion://home при открытии новой вкладки</div></div>
+            <input id="home_url" type="text" value="oxion://home" />
+          </div>
+          <div class="card">
+            <div><div class="card-title">Поисковая система</div><div class="card-desc">Провайдер для запросов из адресной строки</div></div>
+            <select id="search_engine">
+              <option value="duckduckgo">DuckDuckGo</option>
+              <option value="google">Google</option>
+              <option value="yandex">Яндекс</option>
+              <option value="startpage">Startpage</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Свой шаблон поиска</div><div class="card-desc">Используй REPLACE_ME для подстановки запроса</div></div>
+            <input id="custom_search_url" type="text" placeholder="https://example.com/?q=REPLACE_ME" />
+          </div>
+          <div class="card">
+            <div><div class="card-title">Восстанавливать сессию</div><div class="card-desc">Открывать вкладки и пространства с прошлого запуска</div></div>
+            <input id="restore_session" class="switch" type="checkbox" checked />
+          </div>
+          <div class="card">
+            <div><div class="card-title">Пространства (spaces)</div><div class="card-desc">Список через запятую</div></div>
+            <input id="spaces" type="text" value="Дом, Работа, Учёба" />
+          </div>
+        </section>
+
+        <section class="panel" id="panel-layout">
+          <div class="card">
+            <div><div class="card-title">Ширина сайдбара</div><div class="card-desc">В логических пикселях</div></div>
+            <div class="control-row">
+              <input id="sidebar_width" type="range" min="180" max="420" step="4" value="268" />
+              <span class="val-badge" id="sidebar_width_val">268px</span>
+            </div>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Сворачивать сайдбар по умолчанию</div><div class="card-desc">Запуск в компактном режиме</div></div>
+            <input id="default_sidebar_collapsed" class="switch" type="checkbox" />
+          </div>
+          <div class="card">
+            <div><div class="card-title">Пропорция Split View по умолчанию</div><div class="card-desc">Доля левой панели (0.20 – 0.80)</div></div>
+            <div class="control-row">
+              <input id="default_split_ratio" type="range" min="0.2" max="0.8" step="0.05" value="0.5" />
+              <span class="val-badge" id="default_split_ratio_val">0.50</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-intro">
+          <div class="card">
+            <div><div class="card-title">Показывать интро при старте</div><div class="card-desc">Анимированный оверлей перед открытием интерфейса</div></div>
+            <input id="show_intro" class="switch" type="checkbox" checked />
+          </div>
+          <div class="card">
+            <div><div class="card-title">Стиль интро</div><div class="card-desc">Режим анимации запуска</div></div>
+            <select id="intro_style">
+              <option value="cyber_scan">cyber_scan</option>
+              <option value="pulse_core">pulse_core</option>
+              <option value="split_gate">split_gate</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-privacy">
+          <div class="card">
+            <div><div class="card-title">AdBlock по умолчанию</div><div class="card-desc">Блокировка рекламы и косметические правила</div></div>
+            <input id="adblock_enabled" class="switch" type="checkbox" checked />
+          </div>
+          <div class="card">
+            <div><div class="card-title">Блокировать всплывающие окна</div><div class="card-desc">Запрет новых окон по запросу сайтов</div></div>
+            <input id="block_popups" class="switch" type="checkbox" checked />
+          </div>
+          <div class="card">
+            <div><div class="card-title">Отправлять DNT / GPC</div><div class="card-desc">Сигналы отказа от отслеживания</div></div>
+            <input id="send_dnt" class="switch" type="checkbox" checked />
+          </div>
+          <div class="card">
+            <div><div class="card-title">Блокировать сторонние трекеры</div><div class="card-desc">Перехват маячков аналитики (кроме whitelist)</div></div>
+            <input id="block_third_party_trackers" class="switch" type="checkbox" checked />
+          </div>
+          <div class="card">
+            <div><div class="card-title">Очищать кэш сессии при выходе</div><div class="card-desc">Удалять session.json и кэш движка при закрытии</div></div>
+            <input id="clear_cache_on_exit" class="switch" type="checkbox" />
+          </div>
+        </section>
+
+        <section class="panel" id="panel-network">
+          <div class="card">
+            <div><div class="card-title">Аппаратное ускорение (GPU)</div><div class="card-desc">Влияет на флаги WebView2 при следующем запуске</div></div>
+            <input id="hardware_acceleration" class="switch" type="checkbox" checked />
+          </div>
+          <div class="card">
+            <div><div class="card-title">Дополнительные GPU-флаги</div><div class="card-desc">Передаются в WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS</div></div>
+            <input id="gpu_flags" type="text" placeholder="--enable-features=..." />
+          </div>
+          <div class="card">
+            <div><div class="card-title">Режим прокси</div><div class="card-desc">system, direct или manual</div></div>
+            <select id="proxy_mode">
+              <option value="system">system</option>
+              <option value="direct">direct</option>
+              <option value="manual">manual</option>
+            </select>
+          </div>
+          <div class="card">
+            <div><div class="card-title">URL ручного прокси</div><div class="card-desc">Например http://127.0.0.1:8080</div></div>
+            <input id="proxy_url" type="text" placeholder="http://127.0.0.1:8080" />
+          </div>
+        </section>
+
+        <section class="panel" id="panel-profile">
+          <div class="card">
+            <div><div class="card-title">Действия с профилем</div><div class="card-desc">Быстрые операции над данными Oxion</div></div>
+            <div class="control-row">
+              <button class="btn" id="btn_open_folder">Папка профиля</button>
+              <button class="btn" id="btn_clear_cache">Очистить кэш</button>
+              <button class="btn" id="btn_export">Экспорт JSON</button>
+            </div>
+          </div>
+          <div class="card card-col">
+            <div><div class="card-title">Импорт настроек (JSON)</div><div class="card-desc">Вставь JSON объекта BrowserSettings и нажми «Импортировать»</div></div>
+            <textarea id="import_json" placeholder='{"theme":"cyber_dark","accent_color":"#6366f1"}'></textarea>
+            <div class="control-row" style="justify-content:flex-end;">
+              <button class="btn" id="btn_import">Импортировать</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <button class="btn" id="btn_reset">Сброс</button>
+        <button class="btn primary" id="btn_save">Сохранить</button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Сохранено</div>
+
+  <script>
+    const send = (payload) => window.ipc?.postMessage(JSON.stringify(payload));
+    const toast = document.getElementById('toast');
+    const $ = (id) => document.getElementById(id);
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        $('panel-' + btn.dataset.panel)?.classList.add('active');
+      };
+    });
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1500);
+    }
+
+    function syncBadges() {
+      $('corner_radius_val').textContent = $('corner_radius').value + 'px';
+      $('sidebar_width_val').textContent = $('sidebar_width').value + 'px';
+      $('default_split_ratio_val').textContent = Number($('default_split_ratio').value).toFixed(2);
+    }
+
+    function applySettingsObj(s = {}) {
+      if (s.theme) $('theme').value = s.theme;
+      if (s.accent_color) {
+        $('accent_color').value = s.accent_color;
+        document.documentElement.style.setProperty('--accent', s.accent_color);
+      }
+      if (typeof s.corner_radius === 'number') {
+        $('corner_radius').value = s.corner_radius;
+        document.documentElement.style.setProperty('--radius', s.corner_radius + 'px');
+      }
+      if (s.home_url) $('home_url').value = s.home_url;
+      if (s.search_engine) $('search_engine').value = s.search_engine;
+      if (typeof s.custom_search_url === 'string') $('custom_search_url').value = s.custom_search_url;
+      if (typeof s.restore_session === 'boolean') $('restore_session').checked = s.restore_session;
+      if (Array.isArray(s.spaces)) $('spaces').value = s.spaces.join(', ');
+      if (typeof s.sidebar_width === 'number') $('sidebar_width').value = s.sidebar_width;
+      if (typeof s.default_sidebar_collapsed === 'boolean') $('default_sidebar_collapsed').checked = s.default_sidebar_collapsed;
+      if (typeof s.default_split_ratio === 'number') $('default_split_ratio').value = s.default_split_ratio;
+      if (typeof s.show_intro === 'boolean') $('show_intro').checked = s.show_intro;
+      if (s.intro_style) $('intro_style').value = s.intro_style;
+      if (typeof s.adblock_enabled === 'boolean') $('adblock_enabled').checked = s.adblock_enabled;
+      if (typeof s.block_popups === 'boolean') $('block_popups').checked = s.block_popups;
+      if (typeof s.send_dnt === 'boolean') $('send_dnt').checked = s.send_dnt;
+      if (typeof s.block_third_party_trackers === 'boolean') $('block_third_party_trackers').checked = s.block_third_party_trackers;
+      if (typeof s.clear_cache_on_exit === 'boolean') $('clear_cache_on_exit').checked = s.clear_cache_on_exit;
+      if (typeof s.hardware_acceleration === 'boolean') $('hardware_acceleration').checked = s.hardware_acceleration;
+      if (typeof s.gpu_flags === 'string') $('gpu_flags').value = s.gpu_flags;
+      if (s.proxy_mode) $('proxy_mode').value = s.proxy_mode;
+      if (typeof s.proxy_url === 'string') $('proxy_url').value = s.proxy_url;
+      syncBadges();
+    }
+
+    window.applySettings = applySettingsObj;
+    window.renderSettingsState = (dto) => {
+      if (dto && dto.settings) applySettingsObj(dto.settings);
+    };
+
+    ['corner_radius', 'sidebar_width', 'default_split_ratio'].forEach(id => {
+      $(id).addEventListener('input', syncBadges);
+    });
+    $('accent_color').addEventListener('input', (e) => {
+      document.documentElement.style.setProperty('--accent', e.target.value);
+    });
+
+    $('titlebar').onmousedown = (e) => {
+      if (!e.target.closest('button')) send({ cmd: 'drag_window' });
+    };
+    $('btn_min').onclick = () => send({ cmd: 'minimize_window' });
+    $('btn_max').onclick = () => send({ cmd: 'toggle_maximize_window' });
+    $('btn_close').onclick = () => send({ cmd: 'close_window' });
+
+    $('btn_open_folder').onclick = () => { send({ cmd: 'open_profile_folder' }); showToast('Открыта папка профиля'); };
+    $('btn_clear_cache').onclick = () => { send({ cmd: 'clear_session_cache' }); showToast('Кэш очищен'); };
+    $('btn_export').onclick = () => { send({ cmd: 'export_settings' }); showToast('Экспортировано в settings-export.json'); };
+    $('btn_import').onclick = () => {
+      const json = $('import_json').value.trim();
+      if (!json) return;
+      send({ cmd: 'import_settings', json });
+      showToast('Импортировано');
+    };
+
+    $('btn_save').onclick = () => {
+      const spaces = $('spaces').value.split(',').map(s => s.trim()).filter(Boolean);
+      const patch = {
+        theme: $('theme').value,
+        accent_color: $('accent_color').value,
+        corner_radius: Number($('corner_radius').value),
+        home_url: $('home_url').value.trim() || 'oxion://home',
+        search_engine: $('search_engine').value,
+        custom_search_url: $('custom_search_url').value.trim(),
+        restore_session: $('restore_session').checked,
+        spaces: spaces.length ? spaces : ['Дом'],
+        sidebar_width: Number($('sidebar_width').value),
+        default_sidebar_collapsed: $('default_sidebar_collapsed').checked,
+        default_split_ratio: Number($('default_split_ratio').value),
+        show_intro: $('show_intro').checked,
+        intro_style: $('intro_style').value,
+        adblock_enabled: $('adblock_enabled').checked,
+        block_popups: $('block_popups').checked,
+        send_dnt: $('send_dnt').checked,
+        block_third_party_trackers: $('block_third_party_trackers').checked,
+        clear_cache_on_exit: $('clear_cache_on_exit').checked,
+        hardware_acceleration: $('hardware_acceleration').checked,
+        gpu_flags: $('gpu_flags').value.trim(),
+        proxy_mode: $('proxy_mode').value,
+        proxy_url: $('proxy_url').value.trim()
+      };
+      send({ cmd: 'update_settings', patch });
+      showToast('Сохранено');
+    };
+
+    $('btn_reset').onclick = () => {
+      send({ cmd: 'reset_settings' });
+      showToast('Сброшено к значениям по умолчанию');
+    };
+
+    if (window.__OXION_INITIAL_SETTINGS__) {
+      const init = window.__OXION_INITIAL_SETTINGS__;
+      applySettingsObj(init.settings || init);
+    }
+    send({ cmd: 'settings_ready' });
+  </script>
+</body>
+</html>
