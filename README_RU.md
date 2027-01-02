@@ -1,9 +1,3 @@
-
----
-
-## README_RU.md
-
-```markdown
 # Oxion Browser (`v0.2.0-beta.1`)
 
 Экспериментальный десктопный браузер для Windows 11 на Rust (`tao` + `wry`) с кастомным интерфейсом в стиле кибер-HUD.
@@ -26,7 +20,7 @@
 - Инструментарий Rust (`cargo`, `rustc`)
 - WebView2 Runtime (обычно уже установлен в Windows 11)
 
-```powershell
+powershell:
 cargo check
 cargo build --release
 
