@@ -26,8 +26,13 @@ cargo check
 cargo build --release
 
 The release binary is produced at target\release\oxion.exe.
+
 Roadmap
+
 v0.2.x: Stability fixes for WebView2 lifecycle, intro/outro polish, settings persistence.
+
 v0.3.0: Additional aesthetic/calm themes and broader UI customization presets.
+
 Documentation
+
 Russian documentation: README_RU.md
