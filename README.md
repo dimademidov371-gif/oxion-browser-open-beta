@@ -20,8 +20,9 @@ Prerequisites:
 - Rust toolchain (`cargo`, `rustc`)
 - Microsoft Edge WebView2 Runtime (standard on up-to-date Windows 11)
 
-```powershell
+powershell:
 cargo check
+
 cargo build --release
 
 The release binary is produced at target\release\oxion.exe.
