@@ -46,7 +46,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding: 10px;
+      padding: 10px 10px 14px;
       overflow: hidden;
       background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, var(--panel)), var(--panel) 32%);
       border-right: 1px solid color-mix(in srgb, var(--accent-2) 30%, var(--border));
@@ -156,6 +156,7 @@
       padding: 8px 10px;
       font-size: 12px;
       outline: none;
+      user-select: text;
       transition: border-color 0.2s var(--ease-out), box-shadow 0.22s var(--ease-out), background 0.2s var(--ease-out);
     }
     .url-input:focus {
@@ -204,7 +205,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 7px;
-      padding: 8px 10px;
+      padding: 7px 8px 7px 10px;
       max-height: 44px;
       border-radius: calc(var(--radius) - 2px);
       background: transparent;
@@ -244,6 +245,30 @@
       box-shadow: inset 0 0 18px color-mix(in srgb, var(--accent) 16%, transparent);
     }
     .tab.active::before { transform: scaleY(1); }
+
+    .tab-close {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      opacity: 0.72;
+      transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+    .tab:hover .tab-close, .tab.active .tab-close { opacity: 1; }
+    .tab-close:hover {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: rgba(244, 63, 94, 0.55);
+      color: #fecdd3;
+    }
 
     .tab.opening {
       animation: tabOpen 0.34s var(--ease-spring) both;
@@ -293,10 +318,10 @@
       animation: pillFlash 0.45s var(--ease-out);
     }
 
-    .footer { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding-top: 6px; border-top: 1px solid var(--border); flex-shrink: 0; }
+    .footer { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding-top: 8px; padding-bottom: 4px; border-top: 1px solid var(--border); flex-shrink: 0; }
 
-    .sidebar.collapsed { padding: 8px 6px; align-items: center; }
-    .sidebar.collapsed .hide-on-collapse, .sidebar.collapsed .btn-label, .sidebar.collapsed .win-btns { display: none !important; }
+    .sidebar.collapsed { padding: 8px 6px 12px; align-items: center; }
+    .sidebar.collapsed .hide-on-collapse, .sidebar.collapsed .btn-label, .sidebar.collapsed .win-btns, .sidebar.collapsed .tab-close { display: none !important; }
     .sidebar.collapsed .brand-bar { justify-content: center; width: 100%; padding: 4px 0 6px; }
     .sidebar.collapsed .row { flex-direction: column; width: 100%; gap: 5px; }
     .sidebar.collapsed .btn { width: 100%; max-width: 44px; padding: 7px 0; }
@@ -480,9 +505,9 @@
     <div class="row brand-bar" id="win_bar">
       <span class="hide-on-collapse brand-mark"><span class="brand-dot"></span>Oxion</span>
       <div class="win-btns">
-        <button class="btn" id="btn_min" title="Свернуть" style="padding:4px 7px;">—</button>
-        <button class="btn" id="btn_max" title="Развернуть" style="padding:4px 7px;">□</button>
-        <button class="btn" id="btn_close" title="Закрыть" style="padding:4px 7px;">×</button>
+        <button class="btn" id="btn_min" title="Свернуть">—</button>
+        <button class="btn" id="btn_max" title="Развернуть">□</button>
+        <button class="btn" id="btn_close" title="Закрыть">×</button>
       </div>
     </div>
 
@@ -497,7 +522,7 @@
     </div>
 
     <form id="nav_form" class="nav-wrap hide-on-collapse">
-      <input id="url_input" class="url-input" type="text" placeholder="Адрес или запрос..." />
+      <input id="url_input" class="url-input" type="text" placeholder="Адрес или запрос..." autocomplete="off" />
       <div id="nav_progress" class="nav-progress"></div>
     </form>
 
@@ -517,6 +542,7 @@
     </div>
   </div>
 
+  <script src="./oxion-sync.js"></script>
   <script>
     const send = (payload) => window.ipc?.postMessage(JSON.stringify(payload));
     const PINNED = [
@@ -525,6 +551,15 @@
       { name: 'Google', url: 'https://www.google.com' },
       { name: 'Rust', url: 'https://doc.rust-lang.org' }
     ];
+
+    const THEME_MAP = {
+      cyber_dark: { bg: '#090b10', panel: '#10141f', panel2: '#161b29', text: '#e2e8f0', muted: '#94a3b8', accent2: '#06b6d4', label: 'CYBER DARK' },
+      midnight: { bg: '#05070c', panel: '#0b1020', panel2: '#111a33', text: '#e2e8f0', muted: '#93a4bc', accent2: '#38bdf8', label: 'MIDNIGHT' },
+      slate: { bg: '#0f172a', panel: '#1e293b', panel2: '#273549', text: '#e2e8f0', muted: '#94a3b8', accent2: '#22d3ee', label: 'SLATE' },
+      neon_pulse: { bg: '#070913', panel: '#0d1226', panel2: '#141c3a', text: '#eef2ff', muted: '#a5b4fc', accent2: '#00f0ff', label: 'NEON PULSE' },
+      emerald_grid: { bg: '#060d0b', panel: '#0b1915', panel2: '#112620', text: '#ecfdf5', muted: '#86efac', accent2: '#34d399', label: 'EMERALD GRID' },
+      amber_forge: { bg: '#0d0a06', panel: '#1b140c', panel2: '#291e12', text: '#fffbeb', muted: '#d6b88c', accent2: '#fbbf24', label: 'AMBER FORGE' }
+    };
 
     let currentState = null;
     let lastSpace = null;
@@ -551,6 +586,27 @@
       r: 1 + (i % 3) * 0.7,
       cyan: i % 2 === 0
     }));
+
+    function normalizeInternalUrl(raw) {
+      if (!raw) return '';
+      const s = String(raw).trim();
+      const low = s.replace(/\\/g, '/').toLowerCase();
+      if (
+        low === 'oxion://home' ||
+        low === 'about:blank' ||
+        (low.startsWith('file:///') && low.endsWith('/home.html'))
+      ) {
+        return 'oxion://home';
+      }
+      return s;
+    }
+
+    function isInternalHome(tabOrUrl) {
+      const u = typeof tabOrUrl === 'string'
+        ? tabOrUrl
+        : (tabOrUrl?.url || tabOrUrl?.domain || '');
+      return normalizeInternalUrl(u) === 'oxion://home';
+    }
 
     function triggerNavProgress() {
       const bar = document.getElementById('nav_progress');
@@ -715,162 +771,202 @@
       return parts.join('+');
     }
 
-    function animateCloseTab(tabId, btnEl) {
-      const id = Number(tabId);
-      if (closingTabIds.has(id)) return;
-      closingTabIds.add(id);
-
-      const tabEl = btnEl?.closest('.tab');
-      const commitClose = () => {
-        closingTabIds.delete(id);
-        send({ cmd: 'close_tab', id });
-      };
-
-      if (!tabEl) {
-        commitClose();
-        return;
+    function applyThemeFromState(state) {
+      const s = state?.settings || state || {};
+      const key = s.theme || 'cyber_dark';
+      const pal = THEME_MAP[key] || THEME_MAP.cyber_dark;
+      const root = document.documentElement;
+      root.dataset.theme = key;
+      root.style.setProperty('--bg', pal.bg);
+      root.style.setProperty('--panel', pal.panel);
+      root.style.setProperty('--panel-2', pal.panel2);
+      root.style.setProperty('--text', pal.text);
+      root.style.setProperty('--muted', pal.muted);
+      root.style.setProperty('--accent', s.accent_color || '#6366f1');
+      root.style.setProperty('--accent-2', pal.accent2);
+      if (typeof s.corner_radius === 'number') {
+        root.style.setProperty('--radius', s.corner_radius + 'px');
       }
-
-      tabEl.classList.remove('opening');
-      tabEl.classList.add('closing');
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        commitClose();
-      };
-      tabEl.addEventListener('animationend', finish, { once: true });
-      setTimeout(finish, 320);
-    }
-
-    window.addEventListener('keydown', (e) => {
-      if (!introFinished && (e.key === 'Escape' || e.key === ' ')) {
-        e.preventDefault();
-        finishIntro(false);
-        return;
-      }
-      const combo = formatHotkey(e);
-      if (combo === activeShortcuts.toggle_sidebar) { e.preventDefault(); send({ cmd: 'toggle_sidebar' }); }
-      else if (combo === activeShortcuts.new_tab) { e.preventDefault(); send({ cmd: 'new_tab' }); }
-      else if (combo === activeShortcuts.toggle_split) { e.preventDefault(); send({ cmd: 'toggle_split' }); }
-      else if (combo === activeShortcuts.open_settings) { e.preventDefault(); triggerSettingsAnim(); send({ cmd: 'open_settings' }); }
-    });
-
-    window.renderState = (state) => {
-      currentState = state;
-      const s = state.settings || {};
-      if (s.shortcuts) activeShortcuts = { ...activeShortcuts, ...s.shortcuts };
-      applyIntroStyle(s.intro_style || 'cyber_scan');
-      if (s.show_intro === false && !introFinished) {
-        finishIntro(true);
-      }
-      document.documentElement.style.setProperty('--accent', s.accent_color || '#6366f1');
-      document.documentElement.style.setProperty('--radius', (s.corner_radius || 12) + 'px');
-      document.getElementById('sidebar').classList.toggle('collapsed', !!state.sidebar_collapsed);
-
-      const spaceChanged = lastSpace !== null && lastSpace !== state.active_space;
-      lastSpace = state.active_space;
-
-      const spacesList = (Array.isArray(s.spaces) && s.spaces.length) ? s.spaces : ['Дом', 'Работа', 'Игры'];
-      const spacesEl = document.getElementById('spaces');
-      spacesEl.innerHTML = spacesList.map((sp, idx) =>
-        `<button class="btn ${state.active_space === sp ? 'active' : ''}" data-space="${sp}">${spaceIcon(idx)}<span>${sp}</span></button>`
-      ).join('');
-      spacesEl.querySelectorAll('button').forEach(b => {
-        b.onclick = () => send({ cmd: 'switch_space', space: b.dataset.space });
-      });
-
-      const pinnedEl = document.getElementById('pinned');
-      pinnedEl.innerHTML = PINNED.map(p => {
-        const dom = new URL(p.url).hostname;
-        return `<button class="btn pin-btn" data-url="${p.url}"><img class="favicon" src="${faviconUrl(dom)}" onerror="this.style.display='none'" /><span>${p.name}</span></button>`;
-      }).join('');
-      pinnedEl.querySelectorAll('button').forEach(b => {
-        b.onclick = () => {
-          triggerNavProgress();
-          send({ cmd: 'open_pinned', url: b.dataset.url });
-        };
-      });
-
-      const activeTab = (state.tabs || []).find(t => t.id === state.active_tab_id);
-      const urlInput = document.getElementById('url_input');
-      if (activeTab && document.activeElement !== urlInput) urlInput.value = activeTab.url || '';
-
-      const tabsEl = document.getElementById('tabs');
-      const spaceTabs = (state.tabs || []).filter(t => t.space === state.active_space);
-      const currentIds = new Set(spaceTabs.map(t => Number(t.id)));
-
-      tabsEl.innerHTML = spaceTabs.map((t, idx) => {
-        const id = Number(t.id);
-        const fav = faviconUrl(t.domain);
-        const isNew = hasRenderedOnce && !spaceChanged && !knownTabIds.has(id);
-        const isSwitch = spaceChanged;
-        const cls = [
-          'tab',
-          id === Number(state.active_tab_id) ? 'active' : '',
-          isNew ? 'opening' : '',
-          closingTabIds.has(id) ? 'closing' : ''
-        ].filter(Boolean).join(' ');
-        const styleAttr = isSwitch ? `style="animation:tabOpen 0.28s var(--ease-out) ${Math.min(idx * 35, 220)}ms both"` : '';
-        return `<div class="${cls}" data-id="${id}" title="${t.url}" ${styleAttr}>
-          ${fav ? `<img class="favicon" src="${fav}" onerror="this.style.display='none'" />` : '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>'}
-          <span class="tab-title">${t.domain || t.url}</span>
-          <button class="btn hide-on-collapse" data-close="${id}" style="padding:2px 6px;">×</button>
-        </div>`;
-      }).join('');
-
-      knownTabIds = currentIds;
-      hasRenderedOnce = true;
-
-      tabsEl.querySelectorAll('.tab').forEach(el => {
-        el.onclick = (e) => {
-          if (e.target.closest('[data-close]') || el.classList.contains('closing')) return;
-          send({ cmd: 'select_tab', id: Number(el.dataset.id) });
-        };
-      });
-      tabsEl.querySelectorAll('[data-close]').forEach(btn => {
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          animateCloseTab(btn.dataset.close, btn);
-        };
-      });
-
       const badge = document.getElementById('theme_badge');
-      badge.textContent = (s.theme || 'cyber_dark').replace('_', ' ').toUpperCase();
-      if (spaceChanged) {
+      if (badge && badge.textContent !== pal.label) {
+        badge.textContent = pal.label;
         badge.classList.remove('pulse');
         void badge.offsetWidth;
         badge.classList.add('pulse');
       }
-      document.getElementById('btn_ab').classList.toggle('active', !!state.adblock_enabled);
-      document.getElementById('btn_split').classList.toggle('active', !!state.split_mode);
+      if (s.shortcuts) activeShortcuts = { ...activeShortcuts, ...s.shortcuts };
+      if (s.intro_style && !introFinished) applyIntroStyle(s.intro_style);
+    }
+
+    function renderPinned() {
+      const el = document.getElementById('pinned');
+      if (!el) return;
+      el.innerHTML = '';
+      for (const item of PINNED) {
+        const btn = document.createElement('button');
+        btn.className = 'btn pin-btn';
+        btn.title = item.name;
+        const domain = new URL(item.url).hostname;
+        const fav = faviconUrl(domain);
+        btn.innerHTML = `${fav ? `<img class="favicon" src="${fav}" alt="" />` : ''}<span>${item.name}</span>`;
+        btn.onclick = () => {
+          triggerNavProgress();
+          send({ cmd: 'open_pinned', url: item.url });
+        };
+        el.appendChild(btn);
+      }
+    }
+
+    function renderSpaces(state) {
+      const el = document.getElementById('spaces');
+      if (!el) return;
+      const spaces = state.settings?.spaces?.length ? state.settings.spaces : ['Дом', 'Работа', 'Игры'];
+      el.innerHTML = '';
+      spaces.forEach((sp, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn' + (state.active_space === sp ? ' active' : '');
+        btn.innerHTML = `${spaceIcon(idx)}<span class="btn-label">${sp}</span>`;
+        btn.onclick = () => send({ cmd: 'switch_space', space: sp });
+        el.appendChild(btn);
+      });
+    }
+
+    function closeTabAnimated(tabId, div) {
+      if (closingTabIds.has(tabId)) return;
+      closingTabIds.add(tabId);
+      div.classList.add('closing');
+      setTimeout(() => {
+        closingTabIds.delete(tabId);
+        send({ cmd: 'close_tab', id: tabId });
+      }, 180);
+    }
+
+    function renderTabs(state) {
+      const el = document.getElementById('tabs');
+      if (!el) return;
+      const spaceChanged = lastSpace !== null && lastSpace !== state.active_space;
+      lastSpace = state.active_space;
+
+      const filtered = (state.tabs || []).filter(t => t.space === state.active_space);
+      const nextIds = new Set(filtered.map(t => t.id));
+
+      el.innerHTML = '';
+      for (const tab of filtered) {
+        const div = document.createElement('div');
+        const isNew = hasRenderedOnce && !spaceChanged && !knownTabIds.has(tab.id);
+        div.className = 'tab' + (tab.id === state.active_tab_id ? ' active' : '') + (isNew ? ' opening' : '');
+        const displayUrl = normalizeInternalUrl(tab.url || tab.domain || '');
+        const isHome = isInternalHome(tab);
+        const fav = isHome ? '' : faviconUrl(tab.domain);
+        const title = isHome ? 'Домашняя' : (tab.domain || displayUrl || 'Домашняя');
+
+        div.title = displayUrl || title;
+        div.innerHTML = `${fav ? `<img class="favicon" src="${fav}" alt="" />` : ''}<span class="tab-title">${title}</span><button class="tab-close" type="button" title="Закрыть вкладку">×</button>`;
+        div.onclick = () => send({ cmd: 'select_tab', id: tab.id });
+        div.onauxclick = (e) => {
+          if (e.button === 1) {
+            e.preventDefault();
+            closeTabAnimated(tab.id, div);
+          }
+        };
+        const closeBtn = div.querySelector('.tab-close');
+        closeBtn?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeTabAnimated(tab.id, div);
+        });
+        el.appendChild(div);
+      }
+      knownTabIds = nextIds;
+      hasRenderedOnce = true;
+    }
+
+    window.renderState = (state) => {
+      if (!state) return;
+      currentState = state;
+      applyThemeFromState(state);
+
+      const sb = document.getElementById('sidebar');
+      if (sb) sb.classList.toggle('collapsed', !!state.sidebar_collapsed);
+
+      const activeTab = (state.tabs || []).find(t => t.id === state.active_tab_id);
+      const urlInput = document.getElementById('url_input');
+      if (urlInput && document.activeElement !== urlInput && activeTab) {
+        urlInput.value = normalizeInternalUrl(activeTab.url || '');
+      }
+
+      document.getElementById('btn_ab')?.classList.toggle('active', !!state.adblock_enabled);
+      document.getElementById('btn_split')?.classList.toggle('active', !!state.split_mode);
+
+      renderSpaces(state);
+      renderTabs(state);
     };
 
-    document.getElementById('btn_skip_intro').onclick = () => finishIntro(false);
-    document.getElementById('win_bar').onmousedown = (e) => { if (!e.target.closest('button')) send({ cmd: 'drag_window' }); };
-    document.getElementById('btn_min').onclick = () => send({ cmd: 'minimize_window' });
-    document.getElementById('btn_max').onclick = () => send({ cmd: 'toggle_maximize_window' });
-    document.getElementById('btn_close').onclick = () => send({ cmd: 'close_window' });
-    document.getElementById('btn_back').onclick = () => { triggerNavProgress(); send({ cmd: 'go_back' }); };
-    document.getElementById('btn_fwd').onclick = () => { triggerNavProgress(); send({ cmd: 'go_forward' }); };
-    document.getElementById('btn_reload').onclick = (e) => {
-      const btn = e.currentTarget;
-      btn.classList.remove('spinning');
-      void btn.offsetWidth;
-      btn.classList.add('spinning');
-      triggerNavProgress();
-      send({ cmd: 'reload' });
-    };
-    document.getElementById('btn_new').onclick = () => send({ cmd: 'new_tab' });
-    document.getElementById('btn_ab').onclick = () => send({ cmd: 'set_adblock_enabled', enabled: !(currentState && currentState.adblock_enabled) });
-    document.getElementById('btn_split').onclick = () => send({ cmd: 'toggle_split' });
-    document.getElementById('btn_cfg').onclick = () => { triggerSettingsAnim(); send({ cmd: 'open_settings' }); };
-    document.getElementById('nav_form').onsubmit = (e) => {
+    window.applySettings = (cfg) => applyThemeFromState(cfg?.settings || cfg || {});
+
+    const urlInputEl = document.getElementById('url_input');
+    urlInputEl?.addEventListener('mousedown', () => {
+      window.focus();
+      urlInputEl.focus();
+    });
+
+    document.getElementById('btn_skip_intro')?.addEventListener('click', () => finishIntro(false));
+    document.getElementById('win_bar')?.addEventListener('mousedown', (e) => {
+      if (!e.target.closest('button')) send({ cmd: 'drag_window' });
+    });
+    document.getElementById('btn_min')?.addEventListener('click', () => send({ cmd: 'minimize_window' }));
+    document.getElementById('btn_max')?.addEventListener('click', () => send({ cmd: 'toggle_maximize_window' }));
+    document.getElementById('btn_close')?.addEventListener('click', () => send({ cmd: 'close_window' }));
+
+    document.getElementById('btn_back')?.addEventListener('click', () => { triggerNavProgress(); send({ cmd: 'go_back' }); });
+    document.getElementById('btn_fwd')?.addEventListener('click', () => { triggerNavProgress(); send({ cmd: 'go_forward' }); });
+    document.getElementById('btn_reload')?.addEventListener('click', () => { triggerNavProgress(); send({ cmd: 'reload' }); });
+    document.getElementById('btn_new')?.addEventListener('click', () => send({ cmd: 'new_tab' }));
+
+    document.getElementById('nav_form')?.addEventListener('submit', (e) => {
       e.preventDefault();
+      const raw = document.getElementById('url_input')?.value?.trim() || '';
+      if (!raw) return;
+      const input = normalizeInternalUrl(raw);
       triggerNavProgress();
-      send({ cmd: 'navigate', input: document.getElementById('url_input').value });
-    };
+      send({ cmd: 'navigate', input });
+    });
 
+    document.getElementById('btn_ab')?.addEventListener('click', () => {
+      const next = !(currentState?.adblock_enabled ?? true);
+      send({ cmd: 'set_adblock_enabled', enabled: next });
+    });
+    document.getElementById('btn_split')?.addEventListener('click', () => send({ cmd: 'toggle_split' }));
+    document.getElementById('btn_cfg')?.addEventListener('click', () => {
+      triggerSettingsAnim();
+      send({ cmd: 'open_settings' });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!introFinished && (e.code === 'Space' || e.key === 'Escape')) {
+        e.preventDefault();
+        finishIntro(false);
+        return;
+      }
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const combo = formatHotkey(e);
+      if (combo === activeShortcuts.toggle_sidebar) {
+        e.preventDefault();
+        send({ cmd: 'toggle_sidebar' });
+      } else if (combo === activeShortcuts.new_tab) {
+        e.preventDefault();
+        send({ cmd: 'new_tab' });
+      } else if (combo === activeShortcuts.toggle_split) {
+        e.preventDefault();
+        send({ cmd: 'toggle_split' });
+      } else if (combo === activeShortcuts.open_settings) {
+        e.preventDefault();
+        triggerSettingsAnim();
+        send({ cmd: 'open_settings' });
+      }
+    });
+
+    renderPinned();
     send({ cmd: 'ready' });
   </script>
 </body>

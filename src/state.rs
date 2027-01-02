@@ -217,15 +217,6 @@ impl ProfilePaths {
     }
 }
 
-pub fn atomic_write_json<T: Serialize>(path: &PathBuf, value: &T) {
-    if let Ok(json) = serde_json::to_string_pretty(value) {
-        let tmp = path.with_extension("json.tmp");
-        if fs::write(&tmp, json).is_ok() {
-            let _ = fs::rename(&tmp, path);
-        }
-    }
-}
-
 pub fn extract_domain(url: &str) -> String {
     if url.starts_with("oxion://") || url.starts_with("about:") {
         return url.to_string();

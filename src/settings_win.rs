@@ -51,11 +51,18 @@ impl SettingsWindow {
                 }
                 Some("save_settings") => {
                     if let Some(cfg) = payload.get("settings") {
-                        let _ = (&ipc_proxy, cfg);
+                        let msg = serde_json::json!({
+                            "cmd": "update_settings",
+                            "patch": cfg
+                        })
+                        .to_string();
+                        let _ = ipc_proxy.send_event(UserEvent::SettingsIpc(msg));
                     }
                 }
                 Some("reset_settings") => {
-                    let _ = &ipc_proxy;
+                    let _ = ipc_proxy.send_event(UserEvent::SettingsIpc(
+                        r#"{"cmd":"reset_settings"}"#.to_string(),
+                    ));
                 }
                 _ => {}
             }
@@ -66,7 +73,8 @@ impl SettingsWindow {
             .with_html(SETTINGS_HTML)
             .with_initialization_script(&init_script)
             .with_ipc_handler(move |msg| {
-                if let Ok(payload) = serde_json::from_str::<Value>(msg.body()) {
+                let raw = msg.body().to_string();
+                if let Ok(payload) = serde_json::from_str::<Value>(&raw) {
                     match payload.get("cmd").and_then(|v| v.as_str()) {
                         Some("drag_window") => {
                             let _ = win_for_ipc.drag_window();
@@ -79,10 +87,13 @@ impl SettingsWindow {
                         Some("close_window") => {
                             win_for_ipc.set_visible(false);
                         }
-                        _ => {
+                        Some("settings_ready") | Some("save_settings") | Some("reset_settings") => {
                             if let Ok(cb) = on_ipc.try_borrow_mut() {
                                 (cb)(payload, &win_for_ipc);
                             }
+                        }
+                        _ => {
+                            let _ = proxy.send_event(UserEvent::SettingsIpc(raw));
                         }
                     }
                 }

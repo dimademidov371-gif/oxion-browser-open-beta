@@ -11,7 +11,7 @@ use crate::UserEvent;
 use crate::state::extract_domain;
 
 const EASYLIST_URL: &str = "https://easylist.to/easylist/easylist.txt";
-const RU_ADLIST_URL: &str = "https://raw.githubusercontent.com/撃/ruadlist/master/ruadlist.txt";
+const RU_ADLIST_URL: &str = "https://raw.githubusercontent.com/easylist/ruadlist/master/ruadlist.txt";
 
 pub struct AdblockManager {
     pub engine: Option<Engine>,

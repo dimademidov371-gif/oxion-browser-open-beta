@@ -445,6 +445,15 @@
     const toast = document.getElementById('toast');
     const $ = (id) => document.getElementById(id);
 
+    const THEME_MAP = {
+      cyber_dark: { bg: '#090b10', panel: '#10141f', panel2: '#161b29', text: '#e2e8f0', muted: '#94a3b8', accent2: '#06b6d4' },
+      midnight: { bg: '#05070c', panel: '#0b1020', panel2: '#111a33', text: '#e2e8f0', muted: '#93a4bc', accent2: '#38bdf8' },
+      slate: { bg: '#0f172a', panel: '#1e293b', panel2: '#273549', text: '#e2e8f0', muted: '#94a3b8', accent2: '#22d3ee' },
+      neon_pulse: { bg: '#070913', panel: '#0d1226', panel2: '#141c3a', text: '#eef2ff', muted: '#a5b4fc', accent2: '#00f0ff' },
+      emerald_grid: { bg: '#060d0b', panel: '#0b1915', panel2: '#112620', text: '#ecfdf5', muted: '#86efac', accent2: '#34d399' },
+      amber_forge: { bg: '#0d0a06', panel: '#1b140c', panel2: '#291e12', text: '#fffbeb', muted: '#d6b88c', accent2: '#fbbf24' }
+    };
+
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -466,16 +475,32 @@
       $('default_split_ratio_val').textContent = Number($('default_split_ratio').value).toFixed(2);
     }
 
+    function applyThemeVars(themeKey, accentColor, radiusPx) {
+      const pal = THEME_MAP[themeKey] || THEME_MAP.cyber_dark;
+      const root = document.documentElement;
+      root.dataset.theme = themeKey || 'cyber_dark';
+      root.style.setProperty('--bg', pal.bg);
+      root.style.setProperty('--panel', pal.panel);
+      root.style.setProperty('--panel-2', pal.panel2);
+      root.style.setProperty('--text', pal.text);
+      root.style.setProperty('--muted', pal.muted);
+      root.style.setProperty('--accent', accentColor || '#6366f1');
+      root.style.setProperty('--accent-2', pal.accent2);
+      if (typeof radiusPx === 'number' && Number.isFinite(radiusPx)) {
+        root.style.setProperty('--radius', Math.max(4, radiusPx) + 'px');
+      }
+    }
+
     function applySettingsObj(s = {}) {
+      const themeKey = s.theme || $('theme').value || 'cyber_dark';
+      const accent = s.accent_color || $('accent_color').value || '#6366f1';
+      const radius = typeof s.corner_radius === 'number' ? s.corner_radius : Number($('corner_radius').value);
+
       if (s.theme) $('theme').value = s.theme;
-      if (s.accent_color) {
-        $('accent_color').value = s.accent_color;
-        document.documentElement.style.setProperty('--accent', s.accent_color);
-      }
-      if (typeof s.corner_radius === 'number') {
-        $('corner_radius').value = s.corner_radius;
-        document.documentElement.style.setProperty('--radius', s.corner_radius + 'px');
-      }
+      if (s.accent_color) $('accent_color').value = s.accent_color;
+      if (typeof s.corner_radius === 'number') $('corner_radius').value = s.corner_radius;
+      applyThemeVars(themeKey, accent, radius);
+
       if (s.home_url) $('home_url').value = s.home_url;
       if (s.search_engine) $('search_engine').value = s.search_engine;
       if (typeof s.custom_search_url === 'string') $('custom_search_url').value = s.custom_search_url;
@@ -498,38 +523,9 @@
       syncBadges();
     }
 
-    window.applySettings = applySettingsObj;
-    window.renderSettingsState = (dto) => {
-      if (dto && dto.settings) applySettingsObj(dto.settings);
-    };
-
-    ['corner_radius', 'sidebar_width', 'default_split_ratio'].forEach(id => {
-      $(id).addEventListener('input', syncBadges);
-    });
-    $('accent_color').addEventListener('input', (e) => {
-      document.documentElement.style.setProperty('--accent', e.target.value);
-    });
-
-    $('titlebar').onmousedown = (e) => {
-      if (!e.target.closest('button')) send({ cmd: 'drag_window' });
-    };
-    $('btn_min').onclick = () => send({ cmd: 'minimize_window' });
-    $('btn_max').onclick = () => send({ cmd: 'toggle_maximize_window' });
-    $('btn_close').onclick = () => send({ cmd: 'close_window' });
-
-    $('btn_open_folder').onclick = () => { send({ cmd: 'open_profile_folder' }); showToast('Открыта папка профиля'); };
-    $('btn_clear_cache').onclick = () => { send({ cmd: 'clear_session_cache' }); showToast('Кэш очищен'); };
-    $('btn_export').onclick = () => { send({ cmd: 'export_settings' }); showToast('Экспортировано в settings-export.json'); };
-    $('btn_import').onclick = () => {
-      const json = $('import_json').value.trim();
-      if (!json) return;
-      send({ cmd: 'import_settings', json });
-      showToast('Импортировано');
-    };
-
-    $('btn_save').onclick = () => {
+    function collectPatch() {
       const spaces = $('spaces').value.split(',').map(s => s.trim()).filter(Boolean);
-      const patch = {
+      return {
         theme: $('theme').value,
         accent_color: $('accent_color').value,
         corner_radius: Number($('corner_radius').value),
@@ -553,7 +549,50 @@
         proxy_mode: $('proxy_mode').value,
         proxy_url: $('proxy_url').value.trim()
       };
+    }
+
+    window.applySettings = applySettingsObj;
+    window.applyOxionTheme = (cfg) => applySettingsObj(cfg?.settings || cfg || {});
+    window.renderSettingsState = (dto) => {
+      if (dto && dto.settings) applySettingsObj(dto.settings);
+    };
+    window.addEventListener('oxion:settings', (e) => applySettingsObj(e.detail || {}));
+
+    $('theme').addEventListener('change', () => {
+      const patch = { ...collectPatch(), theme: $('theme').value };
+      applySettingsObj(patch);
       send({ cmd: 'update_settings', patch });
+    });
+    $('corner_radius').addEventListener('input', () => {
+      syncBadges();
+      applyThemeVars($('theme').value, $('accent_color').value, Number($('corner_radius').value));
+    });
+    ['sidebar_width', 'default_split_ratio'].forEach(id => {
+      $(id).addEventListener('input', syncBadges);
+    });
+    $('accent_color').addEventListener('input', (e) => {
+      applyThemeVars($('theme').value, e.target.value, Number($('corner_radius').value));
+    });
+
+    $('titlebar').onmousedown = (e) => {
+      if (!e.target.closest('button')) send({ cmd: 'drag_window' });
+    };
+    $('btn_min').onclick = () => send({ cmd: 'minimize_window' });
+    $('btn_max').onclick = () => send({ cmd: 'toggle_maximize_window' });
+    $('btn_close').onclick = () => send({ cmd: 'close_window' });
+
+    $('btn_open_folder').onclick = () => { send({ cmd: 'open_profile_folder' }); showToast('Открыта папка профиля'); };
+    $('btn_clear_cache').onclick = () => { send({ cmd: 'clear_session_cache' }); showToast('Кэш очищен'); };
+    $('btn_export').onclick = () => { send({ cmd: 'export_settings' }); showToast('Экспортировано в settings-export.json'); };
+    $('btn_import').onclick = () => {
+      const json = $('import_json').value.trim();
+      if (!json) return;
+      send({ cmd: 'import_settings', json });
+      showToast('Импортировано');
+    };
+
+    $('btn_save').onclick = () => {
+      send({ cmd: 'update_settings', patch: collectPatch() });
       showToast('Сохранено');
     };
 
@@ -562,9 +601,9 @@
       showToast('Сброшено к значениям по умолчанию');
     };
 
-    if (window.__OXION_INITIAL_SETTINGS__) {
-      const init = window.__OXION_INITIAL_SETTINGS__;
-      applySettingsObj(init.settings || init);
+    const bootCfg = window.__OXION_SETTINGS__ || window.__OXION_INITIAL_SETTINGS__;
+    if (bootCfg) {
+      applySettingsObj(bootCfg.settings || bootCfg);
     }
     send({ cmd: 'settings_ready' });
   </script>
