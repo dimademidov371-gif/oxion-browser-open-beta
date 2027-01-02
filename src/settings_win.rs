@@ -1,4 +1,5 @@
 use crate::UserEvent;
+use crate::ui_sync::inject_theme_css;
 use serde_json::Value;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -20,7 +21,7 @@ impl SettingsWindow {
     pub fn new(
         event_loop: &EventLoopWindowTarget<UserEvent>,
         proxy: EventLoopProxy<UserEvent>,
-        settings_json: &str,
+        dto_json: &str,
     ) -> wry::Result<Self> {
         let window = Rc::new(
             WindowBuilder::new()
@@ -37,11 +38,13 @@ impl SettingsWindow {
 
         let win_for_ipc = Rc::clone(&window);
         let init_script = format!(
-            "window.__OXION_INITIAL_SETTINGS__ = {settings_json}; \
+            "window.__OXION_INITIAL_SETTINGS__ = {dto_json}; \
              window.addEventListener('DOMContentLoaded', () => {{ \
-               if (window.applySettings) window.applySettings(window.__OXION_INITIAL_SETTINGS__); \
+               if (window.renderSettingsState) window.renderSettingsState(window.__OXION_INITIAL_SETTINGS__); \
+               else if (window.applySettings) window.applySettings(window.__OXION_INITIAL_SETTINGS__); \
              }});"
         );
+        let settings_html = inject_theme_css(SETTINGS_HTML);
 
         let ipc_proxy = proxy.clone();
         let on_ipc = RefCell::new(move |payload: Value, win: &Window| {
@@ -59,18 +62,13 @@ impl SettingsWindow {
                         let _ = ipc_proxy.send_event(UserEvent::SettingsIpc(msg));
                     }
                 }
-                Some("reset_settings") => {
-                    let _ = ipc_proxy.send_event(UserEvent::SettingsIpc(
-                        r#"{"cmd":"reset_settings"}"#.to_string(),
-                    ));
-                }
                 _ => {}
             }
         });
 
         let webview = WebViewBuilder::new()
             .with_background_color((9, 11, 16, 255))
-            .with_html(SETTINGS_HTML)
+            .with_html(&settings_html)
             .with_initialization_script(&init_script)
             .with_ipc_handler(move |msg| {
                 let raw = msg.body().to_string();
@@ -87,7 +85,7 @@ impl SettingsWindow {
                         Some("close_window") => {
                             win_for_ipc.set_visible(false);
                         }
-                        Some("settings_ready") | Some("save_settings") | Some("reset_settings") => {
+                        Some("settings_ready") | Some("save_settings") => {
                             if let Ok(cb) = on_ipc.try_borrow_mut() {
                                 (cb)(payload, &win_for_ipc);
                             }
@@ -122,8 +120,11 @@ impl SettingsWindow {
         self.window.set_focus();
     }
 
-    pub fn eval_settings(&self, settings_json: &str) {
-        let script = format!("window.applySettings && window.applySettings({settings_json});");
+    pub fn eval_settings(&self, dto_json: &str) {
+        let script = format!(
+            "if (window.renderSettingsState) window.renderSettingsState({dto_json}); \
+             else if (window.applySettings) window.applySettings({dto_json});"
+        );
         let _ = self.webview.evaluate_script(&script);
     }
 }
@@ -132,17 +133,17 @@ pub fn open_or_focus_settings(
     event_loop: &EventLoopWindowTarget<UserEvent>,
     proxy: EventLoopProxy<UserEvent>,
     settings_win: &mut Option<SettingsWindow>,
-    settings_json: &str,
+    dto_json: &str,
 ) {
     if let Some(existing) = settings_win.as_ref() {
-        existing.eval_settings(settings_json);
+        existing.eval_settings(dto_json);
         existing.show_and_focus();
         return;
     }
 
-    match SettingsWindow::new(event_loop, proxy, settings_json) {
+    match SettingsWindow::new(event_loop, proxy, dto_json) {
         Ok(created) => {
-            created.eval_settings(settings_json);
+            created.eval_settings(dto_json);
             created.show_and_focus();
             *settings_win = Some(created);
         }

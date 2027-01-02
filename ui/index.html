@@ -1,973 +1,736 @@
 <!doctype html>
 <html lang="ru">
+
 <head>
   <meta charset="utf-8" />
-  <title>Oxion UI</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Oxion</title>
+  <link rel="stylesheet" href="./theme.css" />
+  <style id="__oxion_theme_css"></style>
   <style>
-    :root {
-      --bg: #090b10;
-      --panel: #10141f;
-      --panel-2: #161b29;
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #6366f1;
-      --accent-2: #06b6d4;
-      --radius: 12px;
-      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-    html, body {
-      margin: 0;
-      width: 100%;
-      height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Inter, Segoe UI, system-ui, sans-serif;
-      overflow: hidden;
-      user-select: none;
-    }
-    svg.ico {
-      width: 15px;
-      height: 15px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      flex-shrink: 0;
-      transition: transform 0.25s var(--ease-spring);
-    }
-
-    .sidebar {
-      width: 100%;
-      height: 100%;
+    .shell {
+      position: relative;
       display: flex;
       flex-direction: column;
+      width: 100%;
+      height: 100%;
+      padding: 8px;
       gap: 8px;
-      padding: 10px 10px 14px;
-      overflow: hidden;
-      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, var(--panel)), var(--panel) 32%);
-      border-right: 1px solid color-mix(in srgb, var(--accent-2) 30%, var(--border));
-      box-shadow: inset -1px 0 0 color-mix(in srgb, var(--accent) 22%, transparent);
-      transform: translateX(0);
-      opacity: 1;
-      transition: padding 0.28s var(--ease-out), transform 0.48s var(--ease-out), opacity 0.36s ease;
-    }
-    body.intro-active .sidebar {
-      transform: translateX(-14px);
-      opacity: 0.35;
+      background:
+        linear-gradient(to right, color-mix(in srgb, var(--accent-2) 6%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--accent-2) 6%, transparent) 1px, transparent 1px),
+        radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 52%),
+        linear-gradient(180deg, color-mix(in srgb, var(--panel) 95%, #000), var(--bg));
+      background-size: 24px 24px, 24px 24px, 100% 100%, 100% 100%;
+      border-right: 1px solid color-mix(in srgb, var(--accent-2) 38%, var(--border));
+      box-shadow: inset -1px 0 22px color-mix(in srgb, var(--accent) 14%, transparent);
     }
 
-    .brand-bar {
-      justify-content: space-between;
-      cursor: grab;
-      padding: 4px 6px 6px;
-      border-bottom: 1px solid var(--border);
+    .surface {
+      position: relative;
+      background: linear-gradient(165deg, color-mix(in srgb, var(--panel) 92%, rgba(255, 255, 255, 0.03)), color-mix(in srgb, var(--bg) 88%, var(--panel-2)));
+      border: 1px solid color-mix(in srgb, var(--accent-2) 22%, var(--border));
+      border-radius: calc(var(--radius) + 2px);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 color-mix(in srgb, var(--accent-2) 18%, transparent);
     }
-    .brand-bar:active { cursor: grabbing; }
-    .brand-mark {
-      display: inline-flex;
+
+    .titlebar {
+      display: flex;
       align-items: center;
-      gap: 7px;
-      font-size: 12px;
+      justify-content: space-between;
+      height: 38px;
+      padding: 0 8px 0 12px;
+      -webkit-app-region: drag;
+      gap: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
       font-weight: 800;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+      font-size: 12.5px;
+      letter-spacing: 0.16em;
+      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
     }
-    .brand-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--accent-2);
-      box-shadow: 0 0 12px var(--accent-2);
-      flex-shrink: 0;
-      animation: dotPulse 2.4s ease-in-out infinite;
-    }
-    .row { display: flex; gap: 6px; align-items: center; max-width: 100%; }
-    .win-btns { display: flex; gap: 4px; flex-shrink: 0; }
 
-    .btn {
-      position: relative;
-      display: inline-flex;
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      transform: rotate(45deg);
+      background: var(--accent-2);
+      box-shadow: 0 0 12px var(--accent), 0 0 22px var(--accent-2);
+      flex: 0 0 auto;
+    }
+
+    .win-btns {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: color-mix(in srgb, var(--panel-2) 88%, transparent);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: calc(var(--radius) - 3px);
-      padding: 7px 9px;
+      gap: 2px;
+      -webkit-app-region: no-drag;
+    }
+
+    .win-btn {
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
       font-size: 12px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .win-btn:hover {
+      background: color-mix(in srgb, var(--accent-2) 18%, transparent);
+      color: var(--fg);
+    }
+
+    .win-btn.close:hover {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .nav-panel {
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border: 1px solid color-mix(in srgb, var(--accent-2) 24%, var(--border));
+      border-radius: 9px;
+      background: var(--panel-2);
+      color: var(--fg);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      font-size: 13px;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--accent-2) 32%, transparent);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn.active {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 42%, transparent), color-mix(in srgb, var(--accent-2) 28%, transparent));
+      border-color: var(--accent-2);
+      box-shadow: 0 0 16px color-mix(in srgb, var(--accent-2) 40%, transparent);
+    }
+
+    .addr-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .addr {
+      width: 100%;
+      height: 32px;
+      border: 1px solid color-mix(in srgb, var(--accent-2) 24%, var(--border));
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--bg) 86%, var(--panel-2));
+      color: var(--fg);
+      padding: 0 11px;
+      font-size: 12px;
+      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .addr:focus {
+      border-color: var(--accent-2);
+      background: var(--bg);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-2) 24%, transparent);
+    }
+
+    .spaces {
+      display: flex;
+      gap: 4px;
+      padding: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .spaces::-webkit-scrollbar {
+      display: none;
+    }
+
+    .space-btn {
+      flex: 1;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      overflow: hidden;
-      transition:
-        border-color 0.18s var(--ease-out),
-        background 0.22s var(--ease-out),
-        box-shadow 0.22s var(--ease-out),
-        transform 0.16s var(--ease-spring);
-    }
-    .btn::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(115deg, transparent 20%, color-mix(in srgb, var(--accent-2) 22%, transparent) 50%, transparent 80%);
-      transform: translateX(-120%);
-      transition: transform 0.45s var(--ease-out);
-      pointer-events: none;
-    }
-    .btn:hover {
-      border-color: color-mix(in srgb, var(--accent-2) 62%, var(--border));
-      box-shadow: 0 0 14px color-mix(in srgb, var(--accent-2) 20%, transparent);
-      transform: translateY(-1px);
-    }
-    .btn:hover::after { transform: translateX(120%); }
-    .btn:active { transform: scale(0.95); }
-    .btn.active {
-      border-color: var(--accent);
-      background: color-mix(in srgb, var(--accent) 24%, var(--panel-2));
-      box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 34%, transparent);
-    }
-    #btn_back:hover svg.ico { transform: translateX(-2px); }
-    #btn_fwd:hover svg.ico { transform: translateX(2px); }
-    #btn_new:hover svg.ico { transform: rotate(90deg); }
-    .btn.spinning svg.ico { animation: spinReload 0.65s var(--ease-out); }
-
-    #btn_cfg:hover svg.ico { transform: rotate(55deg) scale(1.08); }
-    #btn_cfg.opening {
-      border-color: var(--accent-2);
-      box-shadow: 0 0 20px color-mix(in srgb, var(--accent-2) 48%, transparent);
-      animation: cfgPulse 0.55s var(--ease-out);
-    }
-    #btn_cfg.opening svg.ico { animation: spinGear 0.6s var(--ease-spring); }
-
-    .nav-wrap { position: relative; display: flex; flex-direction: column; }
-    .url-input {
-      width: 100%;
-      background: color-mix(in srgb, var(--bg) 90%, var(--panel-2));
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: calc(var(--radius) - 3px);
-      padding: 8px 10px;
-      font-size: 12px;
-      outline: none;
-      user-select: text;
-      transition: border-color 0.2s var(--ease-out), box-shadow 0.22s var(--ease-out), background 0.2s var(--ease-out);
-    }
-    .url-input:focus {
-      border-color: var(--accent-2);
-      background: color-mix(in srgb, var(--bg) 96%, var(--panel-2));
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-2) 22%, transparent);
-    }
-    .nav-progress {
-      position: absolute;
-      left: 2px;
-      right: 2px;
-      bottom: 0;
-      height: 2px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2), #ffffff);
-      box-shadow: 0 0 10px var(--accent-2);
-      transform: scaleX(0);
-      transform-origin: left center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-    .nav-progress.loading {
-      opacity: 1;
-      animation: navLoad 1.05s var(--ease-out) forwards;
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .spaces { display: flex; gap: 4px; flex-wrap: wrap; }
-    .pinned { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .pin-btn { padding: 7px 4px; font-size: 11px; flex-direction: column; gap: 3px; overflow: hidden; }
-    .pin-btn:hover .favicon { transform: scale(1.14) translateY(-1px); }
+    .space-btn:hover {
+      color: var(--fg);
+      background: color-mix(in srgb, var(--accent-2) 10%, transparent);
+    }
+
+    .space-btn.active {
+      color: var(--fg);
+      border-color: color-mix(in srgb, var(--accent-2) 62%, transparent);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 34%, transparent), color-mix(in srgb, var(--accent-2) 18%, transparent));
+      box-shadow: 0 0 14px color-mix(in srgb, var(--accent-2) 22%, transparent);
+    }
+
+    .tabs-panel {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 6px;
+    }
 
     .tabs {
       flex: 1;
-      min-height: 0;
       overflow-y: auto;
-      overflow-x: hidden;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       padding-right: 2px;
     }
+
     .tab {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 7px;
-      padding: 7px 8px 7px 10px;
-      max-height: 44px;
-      border-radius: calc(var(--radius) - 2px);
-      background: transparent;
+      padding: 9px 11px;
+      border-radius: calc(var(--radius) * 0.78);
       border: 1px solid transparent;
+      background: transparent;
       color: var(--muted);
-      font-size: 12px;
       cursor: pointer;
-      max-width: 100%;
-      overflow: hidden;
-      transition:
-        background 0.2s var(--ease-out),
-        border-color 0.2s var(--ease-out),
-        color 0.18s var(--ease-out),
-        transform 0.18s var(--ease-spring);
+      font-size: 12px;
+      animation: oxion-tab-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .tab::before {
+
+    .tab:hover {
+      background: color-mix(in srgb, var(--accent-2) 9%, transparent);
+      color: var(--fg);
+      transform: translateX(2px);
+    }
+
+    .tab.active {
+      background: linear-gradient(95deg, color-mix(in srgb, var(--accent) 28%, var(--panel-2)), color-mix(in srgb, var(--panel-2) 92%, transparent));
+      border-color: color-mix(in srgb, var(--accent-2) 55%, var(--border));
+      color: var(--fg);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34), 0 0 12px color-mix(in srgb, var(--accent-2) 18%, transparent);
+    }
+
+    .tab.active::before {
       content: "";
       position: absolute;
       left: 0;
-      top: 20%;
-      bottom: 20%;
+      top: 7px;
+      bottom: 7px;
       width: 3px;
-      border-radius: 999px;
+      border-radius: 0 4px 4px 0;
       background: linear-gradient(180deg, var(--accent-2), var(--accent));
-      transform: scaleY(0);
-      transition: transform 0.24s var(--ease-spring);
-    }
-    .tab:hover {
-      background: color-mix(in srgb, var(--panel-2) 68%, transparent);
-      color: var(--text);
-      transform: translateX(2px);
-    }
-    .tab.active {
-      color: var(--text);
-      background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent-2) 12%, transparent));
-      border-color: color-mix(in srgb, var(--accent) 60%, transparent);
-      box-shadow: inset 0 0 18px color-mix(in srgb, var(--accent) 16%, transparent);
-    }
-    .tab.active::before { transform: scaleY(1); }
-
-    .tab-close {
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      opacity: 0.72;
-      transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
-    }
-    .tab:hover .tab-close, .tab.active .tab-close { opacity: 1; }
-    .tab-close:hover {
-      background: rgba(244, 63, 94, 0.22);
-      border-color: rgba(244, 63, 94, 0.55);
-      color: #fecdd3;
+      box-shadow: 0 0 12px var(--accent-2);
     }
 
-    .tab.opening {
-      animation: tabOpen 0.34s var(--ease-spring) both;
-      border-color: color-mix(in srgb, var(--accent-2) 62%, transparent);
-      box-shadow: 0 0 16px color-mix(in srgb, var(--accent-2) 24%, transparent);
-    }
     .tab.closing {
+      opacity: 0;
+      transform: translateX(-10px) scale(0.97);
       pointer-events: none;
-      animation: tabClose 0.26s var(--ease-out) forwards;
     }
 
-    .favicon {
-      width: 14px;
-      height: 14px;
-      border-radius: 3px;
-      object-fit: cover;
-      flex-shrink: 0;
-      background: var(--panel-2);
-      transition: transform 0.22s var(--ease-spring);
+    .shield-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ok);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
+      flex: 0 0 auto;
+      opacity: 0.85;
     }
-    .tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
 
-    .engine-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 5px 8px;
-      border-radius: calc(var(--radius) - 4px);
-      background: color-mix(in srgb, var(--bg) 78%, var(--panel-2));
-      border: 1px solid var(--border);
-      font-size: 10px;
-      color: var(--muted);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      flex-shrink: 0;
+    .shield-dot.off {
+      background: var(--muted);
+      box-shadow: none;
+      opacity: 0.4;
     }
-    .engine-pill {
-      color: var(--accent-2);
-      font-weight: 700;
-      white-space: nowrap;
+
+    .tab-title {
       overflow: hidden;
       text-overflow: ellipsis;
-      transition: text-shadow 0.25s ease;
+      white-space: nowrap;
+      flex: 1;
+      text-align: left;
+      font-weight: 500;
     }
-    .engine-pill.pulse {
-      text-shadow: 0 0 14px var(--accent-2);
-      animation: pillFlash 0.45s var(--ease-out);
+
+    .tab-close {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 6px;
+      width: 19px;
+      height: 19px;
+      line-height: 19px;
+      font-size: 12px;
+      padding: 0;
+      opacity: 0.72;
+      transition: all 0.14s ease;
     }
 
-    .footer { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding-top: 8px; padding-bottom: 4px; border-top: 1px solid var(--border); flex-shrink: 0; }
+    .tab:hover .tab-close {
+      opacity: 1;
+    }
 
-    .sidebar.collapsed { padding: 8px 6px 12px; align-items: center; }
-    .sidebar.collapsed .hide-on-collapse, .sidebar.collapsed .btn-label, .sidebar.collapsed .win-btns, .sidebar.collapsed .tab-close { display: none !important; }
-    .sidebar.collapsed .brand-bar { justify-content: center; width: 100%; padding: 4px 0 6px; }
-    .sidebar.collapsed .row { flex-direction: column; width: 100%; gap: 5px; }
-    .sidebar.collapsed .btn { width: 100%; max-width: 44px; padding: 7px 0; }
-    .sidebar.collapsed .tabs { width: 100%; align-items: center; padding-right: 0; }
-    .sidebar.collapsed .tab { width: 100%; max-width: 44px; justify-content: center; padding: 7px 4px; gap: 0; }
-    .sidebar.collapsed .tab::before { display: none; }
-    .sidebar.collapsed .tab-title { display: none; }
-    .sidebar.collapsed .footer { grid-template-columns: 1fr; width: 100%; justify-items: center; gap: 5px; }
+    .tab-close:hover {
+      background: rgba(239, 68, 68, 0.24);
+      color: #fca5a5;
+    }
 
-    .intro-splash {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
+    .footer {
       display: flex;
       align-items: center;
+      gap: 5px;
+      padding: 7px;
+    }
+
+    .footer-meta {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    }
+
+    .collapsed .shell {
+      padding: 6px;
+      gap: 6px;
+    }
+
+    .collapsed .brand span,
+    .collapsed .addr-wrap,
+    .collapsed .spaces,
+    .collapsed .tab-title,
+    .collapsed .shield-dot,
+    .collapsed .footer-meta {
+      display: none;
+    }
+
+    .collapsed .titlebar {
       justify-content: center;
-      overflow: hidden;
-      background:
-        radial-gradient(ellipse 75% 60% at 50% 42%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 65%),
-        radial-gradient(circle at 14% 86%, color-mix(in srgb, var(--accent-2) 22%, transparent), transparent 45%),
-        radial-gradient(circle at 88% 18%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 45%),
-        var(--bg);
-      opacity: 1;
-      visibility: visible;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
+      padding: 0 4px;
     }
-    .intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
-    .intro-crt {
-      position: absolute; inset: 0; z-index: 2; pointer-events: none;
-      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(2, 6, 23, 0.28) 4px);
-      opacity: 0.72;
-    }
-    .intro-vignette { position: absolute; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.85); }
-    .intro-reticle {
-      position: absolute; width: min(560px, 86vw); height: min(560px, 86vw); z-index: 2; pointer-events: none;
-      opacity: 0.42; transition: transform 0.6s ease, opacity 0.4s ease;
-    }
-    .reticle-cw { transform-origin: 200px 200px; animation: reticleSpinCw 24s linear infinite; }
-    .reticle-ccw { transform-origin: 200px 200px; animation: reticleSpinCcw 16s linear infinite; }
-    .intro-gate {
-      position: absolute; left: 0; right: 0; height: 50%;
-      background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 96%, var(--bg)), var(--bg));
-      z-index: 4; pointer-events: none; opacity: 0;
-      transition: transform 0.65s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.25s ease;
-    }
-    .intro-gate.top { top: 0; border-bottom: 1px solid color-mix(in srgb, var(--accent-2) 55%, transparent); }
-    .intro-gate.bottom { bottom: 0; border-top: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); }
-    .intro-core {
-      position: relative; z-index: 5; width: min(500px, 92vw);
-      display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 32px 44px 28px;
-      border-radius: 22px; border: 1px solid color-mix(in srgb, var(--accent-2) 45%, transparent);
-      background: linear-gradient(160deg, color-mix(in srgb, var(--panel) 92%, var(--accent) 16%), color-mix(in srgb, var(--bg) 96%, transparent));
-      box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 32px 90px rgba(0, 0, 0, 0.8), inset 0 0 48px color-mix(in srgb, var(--accent-2) 14%, transparent);
-      backdrop-filter: blur(12px);
-      transition: transform 0.36s var(--ease-out), opacity 0.34s ease, filter 0.36s ease;
-    }
-    .intro-core::before, .intro-core::after {
-      content: ""; position: absolute; width: 28px; height: 28px; border-color: var(--accent-2); pointer-events: none;
-    }
-    .intro-core::before { top: -1px; left: -1px; border-top: 2.5px solid; border-left: 2.5px solid; border-top-left-radius: 12px; }
-    .intro-core::after { bottom: -1px; right: -1px; border-bottom: 2.5px solid; border-right: 2.5px solid; border-bottom-right-radius: 12px; }
-    .intro-top-row { width: 100%; display: flex; justify-content: space-between; font-size: 10px; font-family: Consolas, monospace; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
-    .intro-badge { font-size: 11px; font-weight: 800; letter-spacing: 0.3em; color: var(--accent-2); text-transform: uppercase; text-shadow: 0 0 18px color-mix(in srgb, var(--accent-2) 70%, transparent); }
-    .intro-logo {
-      position: relative; font-size: clamp(46px, 7.6vw, 88px); font-weight: 950; letter-spacing: 0.34em; text-indent: 0.34em; line-height: 1.04;
-      background: linear-gradient(100deg, #ffffff 0%, var(--accent-2) 48%, var(--accent) 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      filter: drop-shadow(0 0 32px color-mix(in srgb, var(--accent) 68%, transparent));
-    }
-    .intro-logo::before, .intro-logo::after { content: "OXION"; position: absolute; inset: 0; background: none; -webkit-background-clip: initial; background-clip: initial; opacity: 0; pointer-events: none; }
-    .intro-logo::before { color: var(--accent-2); transform: translateX(-4px); }
-    .intro-logo::after { color: #f43f5e; transform: translateX(4px); }
-    .intro-bar { width: 100%; height: 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); overflow: hidden; border: 1px solid rgba(148, 163, 184, 0.12); }
-    .intro-bar-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2), #ffffff); box-shadow: 0 0 20px var(--accent-2); transition: width 0.25s ease; }
-    .intro-telemetry { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 11px; color: var(--muted); font-family: Consolas, monospace; }
-    .intro-pct { color: var(--accent-2); font-weight: 700; }
-    .intro-actions { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
-    .intro-hint { font-size: 10px; color: var(--muted); font-family: Consolas, monospace; opacity: 0.78; }
 
-    .intro-splash[data-style="cyber_scan"]::after {
-      content: ""; position: absolute; left: 0; right: 0; height: 130px; z-index: 3; pointer-events: none;
-      background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent-2) 30%, transparent), transparent);
-      animation: scanBeam 1.45s ease-in-out infinite;
+    .collapsed .win-btns,
+    .collapsed .tab.active::before,
+    .collapsed .tab-close {
+      display: none;
     }
-    .intro-splash[data-style="cyber_scan"] .intro-logo::before,
-    .intro-splash[data-style="cyber_scan"] .intro-logo::after { animation: glitchJitter 2.1s steps(2, end) infinite; }
-    .intro-splash[data-style="pulse_core"] .intro-reticle { opacity: 0.85; transform: scale(1.04); }
-    .intro-splash[data-style="pulse_core"] .intro-core { animation: corePulse 1.15s ease-in-out infinite alternate; }
-    .intro-splash[data-style="split_gate"] .intro-gate { opacity: 1; }
-    .intro-splash[data-style="split_gate"] .intro-logo { letter-spacing: 0.48em; text-indent: 0.48em; transition: letter-spacing 0.55s ease, text-indent 0.55s ease; }
 
-    .intro-splash.leaving .intro-core { transform: scale(0.9) translateY(-10px); opacity: 0; filter: blur(10px); }
-    .intro-splash.leaving .intro-reticle { transform: scale(1.25); opacity: 0; }
-    .intro-splash.leaving[data-style="split_gate"] .intro-gate.top { transform: translateY(-100%); }
-    .intro-splash.leaving[data-style="split_gate"] .intro-gate.bottom { transform: translateY(100%); }
-    .intro-splash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .collapsed .nav-row,
+    .collapsed .footer {
+      justify-content: center;
+      flex-wrap: wrap;
+    }
 
-    @keyframes dotPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: 0.72; } }
-    @keyframes spinReload { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes spinGear { from { transform: rotate(0deg) scale(1); } 55% { transform: rotate(165deg) scale(1.16); } to { transform: rotate(180deg) scale(1); } }
-    @keyframes cfgPulse {
-      0% { transform: scale(0.96); }
-      45% { transform: scale(1.03) translateY(-1px); }
-      100% { transform: scale(1) translateY(0); }
-    }
-    @keyframes navLoad {
-      0% { transform: scaleX(0.05); opacity: 1; }
-      65% { transform: scaleX(0.84); opacity: 1; }
-      100% { transform: scaleX(1); opacity: 0; }
-    }
-    @keyframes tabOpen {
-      0% { opacity: 0; max-height: 0; transform: translateX(-18px) scale(0.94); padding-top: 0; padding-bottom: 0; }
-      60% { opacity: 1; max-height: 44px; transform: translateX(4px) scale(1.01); }
-      100% { opacity: 1; max-height: 44px; transform: translateX(0) scale(1); }
-    }
-    @keyframes tabClose {
-      0% { opacity: 1; max-height: 44px; transform: translateX(0) scale(1); padding-top: 8px; padding-bottom: 8px; margin-bottom: 0; }
-      55% { opacity: 0; transform: translateX(22px) scale(0.94); }
-      100% { opacity: 0; max-height: 0; transform: translateX(22px) scale(0.92); padding-top: 0; padding-bottom: 0; margin-bottom: -5px; border-width: 0; }
-    }
-    @keyframes pillFlash {
-      0% { transform: scale(0.92); filter: brightness(1.6); }
-      100% { transform: scale(1); filter: brightness(1); }
-    }
-    @keyframes scanBeam { 0% { top: -150px; } 100% { top: 100%; } }
-    @keyframes reticleSpinCw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes reticleSpinCcw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-    @keyframes corePulse {
-      from { box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 36%, transparent), 0 0 0 1px color-mix(in srgb, var(--accent-2) 34%, transparent); }
-      to { box-shadow: 0 0 84px color-mix(in srgb, var(--accent-2) 60%, transparent), 0 0 0 1px color-mix(in srgb, var(--accent) 75%, transparent); }
-    }
-    @keyframes glitchJitter {
-      0%, 90%, 100% { opacity: 0; }
-      92% { opacity: 0.78; clip-path: inset(10% 0 60% 0); }
-      95% { opacity: 0.68; clip-path: inset(62% 0 8% 0); }
+    .collapsed .tab {
+      justify-content: center;
+      padding: 8px 4px;
     }
   </style>
 </head>
-<body class="intro-active">
-  <div id="intro_splash" class="intro-splash" data-style="cyber_scan">
-    <canvas id="intro_canvas" class="intro-canvas"></canvas>
-    <div class="intro-crt"></div>
-    <div class="intro-vignette"></div>
 
-    <svg class="intro-reticle" viewBox="0 0 400 400" aria-hidden="true">
-      <g class="reticle-cw">
-        <circle cx="200" cy="200" r="176" fill="none" stroke="rgba(6,182,212,0.26)" stroke-width="1" stroke-dasharray="14 10 4 10" />
-        <path d="M200 12 A188 188 0 0 1 368 135" fill="none" stroke="rgba(99,102,241,0.55)" stroke-width="2" />
-        <path d="M32 265 A188 188 0 0 1 200 388" fill="none" stroke="rgba(6,182,212,0.55)" stroke-width="2" />
-      </g>
-      <g class="reticle-ccw">
-        <circle cx="200" cy="200" r="142" fill="none" stroke="rgba(99,102,241,0.32)" stroke-width="1" stroke-dasharray="6 14" />
-        <line x1="200" y1="36" x2="200" y2="62" stroke="rgba(6,182,212,0.7)" stroke-width="2" />
-        <line x1="200" y1="338" x2="200" y2="364" stroke="rgba(6,182,212,0.7)" stroke-width="2" />
-      </g>
-    </svg>
-
-    <div class="intro-gate top"></div>
-    <div class="intro-gate bottom"></div>
-
-    <div class="intro-core">
-      <div class="intro-top-row">
-        <span>RUST // TAO · WRY · ADBLOCK</span>
-        <span id="intro_mode_label">CYBER SCAN</span>
+<body>
+  <div id="intro" class="intro-overlay show" data-intro-style="cyber_scan">
+    <div class="intro-grid"></div>
+    <div class="intro-scan"></div>
+    <div class="intro-ring"></div>
+    <div class="intro-card">
+      <div class="intro-top">
+        <div class="intro-kicker">OXION // BOOT</div>
+        <div class="intro-modes">
+          <button class="intro-mode-btn active" data-style="cyber_scan" type="button">SCAN</button>
+          <button class="intro-mode-btn" data-style="pulse_core" type="button">PULSE</button>
+          <button class="intro-mode-btn" data-style="grid_boot" type="button">GRID</button>
+          <button class="intro-mode-btn" data-style="zen_fade" type="button">ZEN</button>
+        </div>
       </div>
-      <div class="intro-badge">OXION // ENGINE v0.2</div>
-      <div class="intro-logo">OXION</div>
-      <div class="intro-bar"><div class="intro-bar-fill" id="intro_bar_fill"></div></div>
-      <div class="intro-telemetry">
-        <span id="intro_status">Инициализация ядра...</span>
-        <span class="intro-pct" id="intro_pct">0%</span>
+      <div class="intro-title">OXION</div>
+      <div id="intro_sub" class="intro-sub">Инициализация ядра...</div>
+      <div class="intro-progress">
+        <div id="intro_bar" class="intro-progress-fill"></div>
       </div>
-      <div class="intro-actions">
-        <span class="intro-hint">SPACE / ESC — пропустить</span>
-        <button class="btn" id="btn_skip_intro" type="button">Пропустить</button>
+      <div class="intro-foot">
+        <span id="intro_pct">0%</span>
+        <button id="intro_skip" class="intro-skip" type="button">ПРОПУСТИТЬ · ESC</button>
       </div>
     </div>
   </div>
 
-  <div id="sidebar" class="sidebar">
-    <div class="row brand-bar" id="win_bar">
-      <span class="hide-on-collapse brand-mark"><span class="brand-dot"></span>Oxion</span>
+  <div id="outro" class="outro-overlay" aria-hidden="true">
+    <div class="intro-grid"></div>
+    <div class="intro-card">
+      <div class="intro-kicker">OXION // SHUTDOWN</div>
+      <div class="intro-title">OXION</div>
+      <div id="outro_sub" class="intro-sub">Сохранение сессии и закрытие...</div>
+      <div class="intro-progress">
+        <div id="outro_bar" class="intro-progress-fill" style="width:100%;"></div>
+      </div>
+      <div class="intro-foot">
+        <span>BYE</span>
+        <button id="outro_now" class="intro-skip" type="button">ВЫЙТИ СРАЗУ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="shell" class="shell">
+    <div id="titlebar" class="titlebar surface">
+      <div class="brand"><span class="brand-dot"></span><span>OXION</span></div>
       <div class="win-btns">
-        <button class="btn" id="btn_min" title="Свернуть">—</button>
-        <button class="btn" id="btn_max" title="Развернуть">□</button>
-        <button class="btn" id="btn_close" title="Закрыть">×</button>
+        <button id="btn_min" class="win-btn" title="Свернуть">—</button>
+        <button id="btn_max" class="win-btn" title="Развернуть">□</button>
+        <button id="btn_close" class="win-btn close" title="Закрыть">✕</button>
       </div>
     </div>
 
-    <div class="row">
-      <button class="btn" id="btn_back" title="Назад"><svg class="ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-      <button class="btn" id="btn_fwd" title="Вперёд"><svg class="ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="btn" id="btn_reload" title="Обновить"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
-      <button class="btn hide-on-collapse" id="btn_new" style="margin-left:auto;" title="Новая вкладка">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-        <span class="btn-label">Новая</span>
-      </button>
+    <div class="nav-panel surface">
+      <div class="nav-row">
+        <button id="btn_sidebar" class="icon-btn" title="Боковая панель">◫</button>
+        <button id="btn_back" class="icon-btn" title="Назад">←</button>
+        <button id="btn_fwd" class="icon-btn" title="Вперёд">→</button>
+        <button id="btn_reload" class="icon-btn" title="Обновить">↻</button>
+        <div class="addr-wrap">
+          <input id="addr" class="addr" type="text" placeholder="Поиск или URL..." autocomplete="off"
+            spellcheck="false" />
+        </div>
+      </div>
+      <div id="spaces" class="spaces"></div>
     </div>
 
-    <form id="nav_form" class="nav-wrap hide-on-collapse">
-      <input id="url_input" class="url-input" type="text" placeholder="Адрес или запрос..." autocomplete="off" />
-      <div id="nav_progress" class="nav-progress"></div>
-    </form>
-
-    <div class="spaces hide-on-collapse" id="spaces"></div>
-    <div class="pinned hide-on-collapse" id="pinned"></div>
-    <div class="tabs" id="tabs"></div>
-
-    <div class="engine-strip hide-on-collapse">
-      <span>Engine v0.2</span>
-      <span class="engine-pill" id="theme_badge">CYBER DARK</span>
+    <div class="tabs-panel surface">
+      <div id="tabs" class="tabs"></div>
     </div>
 
-    <div class="footer">
-      <button class="btn" id="btn_ab" title="AdBlock"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z"/></svg><span class="btn-label">AB</span></button>
-      <button class="btn" id="btn_split" title="Split View"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span class="btn-label">Split</span></button>
-      <button class="btn" id="btn_cfg" title="Настройки"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg><span class="btn-label">Cfg</span></button>
+    <div class="footer surface">
+      <button id="btn_new_tab" class="icon-btn" title="Новая вкладка">+</button>
+      <button id="btn_split" class="icon-btn" title="Split View">◧</button>
+      <button id="btn_adblock" class="icon-btn" title="AdBlock">🛡</button>
+      <button id="btn_settings" class="icon-btn" title="Настройки">⚙</button>
+      <span id="meta" class="footer-meta">0</span>
     </div>
   </div>
 
-  <script src="./oxion-sync.js"></script>
   <script>
-    const send = (payload) => window.ipc?.postMessage(JSON.stringify(payload));
-    const PINNED = [
-      { name: 'GitHub', url: 'https://github.com' },
-      { name: 'YouTube', url: 'https://www.youtube.com' },
-      { name: 'Google', url: 'https://www.google.com' },
-      { name: 'Rust', url: 'https://doc.rust-lang.org' }
-    ];
+    const $ = (id) => document.getElementById(id);
+    const closingTabIds = new Set();
+    let latestState = null;
+    let addrFocused = false;
+    let closingInProgress = false;
 
-    const THEME_MAP = {
-      cyber_dark: { bg: '#090b10', panel: '#10141f', panel2: '#161b29', text: '#e2e8f0', muted: '#94a3b8', accent2: '#06b6d4', label: 'CYBER DARK' },
-      midnight: { bg: '#05070c', panel: '#0b1020', panel2: '#111a33', text: '#e2e8f0', muted: '#93a4bc', accent2: '#38bdf8', label: 'MIDNIGHT' },
-      slate: { bg: '#0f172a', panel: '#1e293b', panel2: '#273549', text: '#e2e8f0', muted: '#94a3b8', accent2: '#22d3ee', label: 'SLATE' },
-      neon_pulse: { bg: '#070913', panel: '#0d1226', panel2: '#141c3a', text: '#eef2ff', muted: '#a5b4fc', accent2: '#00f0ff', label: 'NEON PULSE' },
-      emerald_grid: { bg: '#060d0b', panel: '#0b1915', panel2: '#112620', text: '#ecfdf5', muted: '#86efac', accent2: '#34d399', label: 'EMERALD GRID' },
-      amber_forge: { bg: '#0d0a06', panel: '#1b140c', panel2: '#291e12', text: '#fffbeb', muted: '#d6b88c', accent2: '#fbbf24', label: 'AMBER FORGE' }
-    };
-
-    let currentState = null;
-    let lastSpace = null;
-    let knownTabIds = new Set();
-    let closingTabIds = new Set();
-    let hasRenderedOnce = false;
-    let introFinished = false;
-    let introTimer = null;
-    let introHideTimer = null;
-    let introRaf = null;
-    let introStartTs = 0;
-    let activeShortcuts = {
-      toggle_sidebar: 'Ctrl+B',
-      new_tab: 'Ctrl+T',
-      toggle_split: 'Ctrl+Shift+S',
-      open_settings: 'Ctrl+Comma'
-    };
-
-    const particles = Array.from({ length: 42 }, (_, i) => ({
-      x: Math.random(),
-      y: Math.random(),
-      vx: (Math.random() - 0.5) * 0.00028,
-      vy: -0.00018 - Math.random() * 0.00045,
-      r: 1 + (i % 3) * 0.7,
-      cyan: i % 2 === 0
-    }));
-
-    function normalizeInternalUrl(raw) {
-      if (!raw) return '';
-      const s = String(raw).trim();
-      const low = s.replace(/\\/g, '/').toLowerCase();
-      if (
-        low === 'oxion://home' ||
-        low === 'about:blank' ||
-        (low.startsWith('file:///') && low.endsWith('/home.html'))
-      ) {
-        return 'oxion://home';
-      }
-      return s;
-    }
-
-    function isInternalHome(tabOrUrl) {
-      const u = typeof tabOrUrl === 'string'
-        ? tabOrUrl
-        : (tabOrUrl?.url || tabOrUrl?.domain || '');
-      return normalizeInternalUrl(u) === 'oxion://home';
-    }
-
-    function triggerNavProgress() {
-      const bar = document.getElementById('nav_progress');
-      if (!bar) return;
-      bar.classList.remove('loading');
-      void bar.offsetWidth;
-      bar.classList.add('loading');
-    }
-
-    function triggerSettingsAnim() {
-      const btn = document.getElementById('btn_cfg');
-      if (!btn) return;
-      btn.classList.remove('opening');
-      void btn.offsetWidth;
-      btn.classList.add('opening');
-      setTimeout(() => btn.classList.remove('opening'), 620);
-    }
-
-    function startIntroCanvas(durationMs = 1900) {
-      const canvas = document.getElementById('intro_canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const pctEl = document.getElementById('intro_pct');
-      const fillEl = document.getElementById('intro_bar_fill');
-      const statusEl = document.getElementById('intro_status');
-      introStartTs = performance.now();
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
-        canvas.height = Math.max(1, Math.floor(canvas.clientHeight * dpr));
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      resize();
-      window.addEventListener('resize', resize, { once: true });
-
-      const stages = [
-        [0.0, 'Инициализация ядра...'],
-        [0.26, 'Чтение конфигурации и пространств...'],
-        [0.54, 'Активация AdBlock и фильтров...'],
-        [0.80, 'Синхронизация WebView...'],
-        [0.96, 'Готово к запуску']
-      ];
-
-      function frame(now) {
-        if (introFinished) return;
-        const w = canvas.clientWidth;
-        const h = canvas.clientHeight;
-        const elapsed = now - introStartTs;
-        const t = Math.min(1, elapsed / durationMs);
-        const eased = 1 - Math.pow(1 - t, 2.4);
-
-        ctx.clearRect(0, 0, w, h);
-
-        const horizon = h * 0.56;
-        const shift = (elapsed * 0.03) % 44;
-        ctx.strokeStyle = 'rgba(6, 182, 212, 0.10)';
-        ctx.lineWidth = 1;
-        for (let i = -12; i <= 12; i++) {
-          const topX = w * 0.5 + i * 26;
-          const botX = w * 0.5 + i * 115;
-          ctx.beginPath();
-          ctx.moveTo(topX, horizon);
-          ctx.lineTo(botX, h);
-          ctx.stroke();
-        }
-        for (let r = 0; r < 9; r++) {
-          const p = ((r + shift / 44) / 9);
-          const y = horizon + Math.pow(p, 1.8) * (h - horizon);
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(w, y);
-          ctx.stroke();
-        }
-
-        for (const pt of particles) {
-          pt.x += pt.vx * 16;
-          pt.y += pt.vy * 16;
-          if (pt.y < -0.05) { pt.y = 1.05; pt.x = Math.random(); }
-          if (pt.x < -0.05) pt.x = 1.05;
-          if (pt.x > 1.05) pt.x = -0.05;
-          ctx.fillStyle = pt.cyan ? 'rgba(6, 182, 212, 0.55)' : 'rgba(99, 102, 241, 0.55)';
-          ctx.beginPath();
-          ctx.arc(pt.x * w, pt.y * h, pt.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        const pct = Math.min(100, Math.round(eased * 100));
-        if (pctEl) pctEl.textContent = pct + '%';
-        if (fillEl) fillEl.style.width = pct + '%';
-        const stage = [...stages].reverse().find(([at]) => t >= at);
-        if (statusEl && stage) statusEl.textContent = stage[1];
-
-        introRaf = requestAnimationFrame(frame);
-      }
-      introRaf = requestAnimationFrame(frame);
-    }
-
-    function applyIntroStyle(style) {
-      const splash = document.getElementById('intro_splash');
-      const label = document.getElementById('intro_mode_label');
-      const clean = style || 'cyber_scan';
-      if (splash) splash.dataset.style = clean;
-      if (label) label.textContent = clean.replace('_', ' ').toUpperCase();
-    }
-
-    function finishIntro(immediate = false) {
-      clearTimeout(introTimer);
-      clearTimeout(introHideTimer);
-      cancelAnimationFrame(introRaf);
-      const splash = document.getElementById('intro_splash');
-      if (!introFinished) {
-        introFinished = true;
-        send({ cmd: 'intro_done' });
-      }
-      document.body.classList.remove('intro-active');
-      if (!splash) return;
-      if (immediate) {
-        splash.classList.add('leaving', 'done');
-        splash.style.display = 'none';
-        return;
-      }
-      const pctEl = document.getElementById('intro_pct');
-      const fillEl = document.getElementById('intro_bar_fill');
-      if (pctEl) pctEl.textContent = '100%';
-      if (fillEl) fillEl.style.width = '100%';
-      splash.classList.add('leaving');
-      const delay = splash.dataset.style === 'split_gate' ? 680 : 420;
-      introHideTimer = setTimeout(() => {
-        splash.classList.add('done');
-        splash.style.display = 'none';
-      }, delay);
-    }
-
-    const initIntro = window.__OXION_INITIAL_INTRO__ || { show: true, style: 'cyber_scan' };
-    applyIntroStyle(initIntro.style);
-    if (initIntro.show === false) {
-      finishIntro(true);
-    } else {
-      startIntroCanvas(1900);
-      introTimer = setTimeout(() => finishIntro(false), 1950);
-    }
-
-    function spaceIcon(idx) {
-      if (idx === 0) return '<svg class="ico" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>';
-      if (idx === 1) return '<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>';
-      return '<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/></svg>';
-    }
-
-    function faviconUrl(domain) {
-      if (!domain || domain.startsWith('oxion://')) return '';
-      return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`;
-    }
-
-    function formatHotkey(e) {
-      const parts = [];
-      if (e.ctrlKey || e.metaKey) parts.push('Ctrl');
-      if (e.shiftKey) parts.push('Shift');
-      if (e.altKey) parts.push('Alt');
-      const k = e.key === ',' ? 'Comma' : e.key.toUpperCase();
-      if (!['CONTROL', 'SHIFT', 'ALT', 'META'].includes(k)) parts.push(k);
-      return parts.join('+');
-    }
-
-    function applyThemeFromState(state) {
-      const s = state?.settings || state || {};
-      const key = s.theme || 'cyber_dark';
-      const pal = THEME_MAP[key] || THEME_MAP.cyber_dark;
-      const root = document.documentElement;
-      root.dataset.theme = key;
-      root.style.setProperty('--bg', pal.bg);
-      root.style.setProperty('--panel', pal.panel);
-      root.style.setProperty('--panel-2', pal.panel2);
-      root.style.setProperty('--text', pal.text);
-      root.style.setProperty('--muted', pal.muted);
-      root.style.setProperty('--accent', s.accent_color || '#6366f1');
-      root.style.setProperty('--accent-2', pal.accent2);
-      if (typeof s.corner_radius === 'number') {
-        root.style.setProperty('--radius', s.corner_radius + 'px');
-      }
-      const badge = document.getElementById('theme_badge');
-      if (badge && badge.textContent !== pal.label) {
-        badge.textContent = pal.label;
-        badge.classList.remove('pulse');
-        void badge.offsetWidth;
-        badge.classList.add('pulse');
-      }
-      if (s.shortcuts) activeShortcuts = { ...activeShortcuts, ...s.shortcuts };
-      if (s.intro_style && !introFinished) applyIntroStyle(s.intro_style);
-    }
-
-    function renderPinned() {
-      const el = document.getElementById('pinned');
-      if (!el) return;
-      el.innerHTML = '';
-      for (const item of PINNED) {
-        const btn = document.createElement('button');
-        btn.className = 'btn pin-btn';
-        btn.title = item.name;
-        const domain = new URL(item.url).hostname;
-        const fav = faviconUrl(domain);
-        btn.innerHTML = `${fav ? `<img class="favicon" src="${fav}" alt="" />` : ''}<span>${item.name}</span>`;
-        btn.onclick = () => {
-          triggerNavProgress();
-          send({ cmd: 'open_pinned', url: item.url });
-        };
-        el.appendChild(btn);
+    function send(payload) {
+      const raw = JSON.stringify(payload);
+      if (window.ipc && typeof window.ipc.postMessage === 'function') {
+        window.ipc.postMessage(raw);
+      } else if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(raw);
       }
     }
 
-    function renderSpaces(state) {
-      const el = document.getElementById('spaces');
-      if (!el) return;
-      const spaces = state.settings?.spaces?.length ? state.settings.spaces : ['Дом', 'Работа', 'Игры'];
-      el.innerHTML = '';
-      spaces.forEach((sp, idx) => {
-        const btn = document.createElement('button');
-        btn.className = 'btn' + (state.active_space === sp ? ' active' : '');
-        btn.innerHTML = `${spaceIcon(idx)}<span class="btn-label">${sp}</span>`;
-        btn.onclick = () => send({ cmd: 'switch_space', space: sp });
-        el.appendChild(btn);
+    function syncIntroVisuals(s, forceHideIfDisabled = false) {
+      const introEl = $('intro');
+      if (!introEl || !s) return;
+      const nextStyle = s.intro_style || 'cyber_scan';
+      introEl.setAttribute('data-intro-style', nextStyle);
+      document.querySelectorAll('.intro-mode-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.style === nextStyle);
       });
+      if (forceHideIfDisabled && s.show_intro === false) {
+        introEl.classList.remove('show', 'hide');
+      }
     }
+
+    function applyOxionTheme(s) {
+      if (!s) return;
+      const root = document.documentElement;
+      const animEnabled = s.ui_animations !== false;
+      root.dataset.theme = s.theme || 'obsidian';
+      root.dataset.animations = animEnabled ? 'on' : 'off';
+      root.style.setProperty('--oxion-anim-scale', animEnabled ? '1' : '0');
+      if (s.accent_color) root.style.setProperty('--accent', s.accent_color);
+      if (s.corner_radius) root.style.setProperty('--radius', s.corner_radius + 'px');
+      syncIntroVisuals(s, true);
+    }
+    window.applyOxionTheme = applyOxionTheme;
 
     function closeTabAnimated(tabId, div) {
       if (closingTabIds.has(tabId)) return;
       closingTabIds.add(tabId);
       div.classList.add('closing');
-      setTimeout(() => {
-        closingTabIds.delete(tabId);
-        send({ cmd: 'close_tab', id: tabId });
-      }, 180);
+      send({ cmd: 'close_tab', id: tabId });
+      setTimeout(() => closingTabIds.delete(tabId), 260);
     }
 
-    function renderTabs(state) {
-      const el = document.getElementById('tabs');
-      if (!el) return;
-      const spaceChanged = lastSpace !== null && lastSpace !== state.active_space;
-      lastSpace = state.active_space;
+    function renderState(dto) {
+      if (!dto) return;
+      latestState = dto;
+      const s = dto.settings || {};
+      applyOxionTheme(s);
 
-      const filtered = (state.tabs || []).filter(t => t.space === state.active_space);
-      const nextIds = new Set(filtered.map(t => t.id));
+      const shell = $('shell');
+      shell.classList.toggle('collapsed', !!dto.sidebar_collapsed);
+      document.documentElement.style.setProperty('--oxion-sidebar-w', (dto.sidebar_width || 270) + 'px');
 
-      el.innerHTML = '';
-      for (const tab of filtered) {
-        const div = document.createElement('div');
-        const isNew = hasRenderedOnce && !spaceChanged && !knownTabIds.has(tab.id);
-        div.className = 'tab' + (tab.id === state.active_tab_id ? ' active' : '') + (isNew ? ' opening' : '');
-        const displayUrl = normalizeInternalUrl(tab.url || tab.domain || '');
-        const isHome = isInternalHome(tab);
-        const fav = isHome ? '' : faviconUrl(tab.domain);
-        const title = isHome ? 'Домашняя' : (tab.domain || displayUrl || 'Домашняя');
-
-        div.title = displayUrl || title;
-        div.innerHTML = `${fav ? `<img class="favicon" src="${fav}" alt="" />` : ''}<span class="tab-title">${title}</span><button class="tab-close" type="button" title="Закрыть вкладку">×</button>`;
-        div.onclick = () => send({ cmd: 'select_tab', id: tab.id });
-        div.onauxclick = (e) => {
-          if (e.button === 1) {
-            e.preventDefault();
-            closeTabAnimated(tab.id, div);
-          }
-        };
-        const closeBtn = div.querySelector('.tab-close');
-        closeBtn?.addEventListener('click', (e) => {
-          e.stopPropagation();
-          closeTabAnimated(tab.id, div);
-        });
-        el.appendChild(div);
+      const spacesEl = $('spaces');
+      const spaces = Array.isArray(s.spaces) && s.spaces.length ? s.spaces : ['Дом'];
+      spacesEl.innerHTML = '';
+      for (const sp of spaces) {
+        const b = document.createElement('button');
+        b.className = 'space-btn' + (sp === dto.active_space ? ' active' : '');
+        b.textContent = sp;
+        b.onclick = () => send({ cmd: 'switch_space', space: sp });
+        spacesEl.appendChild(b);
       }
-      knownTabIds = nextIds;
-      hasRenderedOnce = true;
+
+      const tabsEl = $('tabs');
+      const allTabs = dto.tabs || [];
+      const visibleTabs = allTabs.filter(t => t.space === dto.active_space && !closingTabIds.has(t.id));
+      tabsEl.innerHTML = '';
+      for (const t of visibleTabs) {
+        const row = document.createElement('div');
+        row.className = 'tab' + (t.id === dto.active_tab_id ? ' active' : '');
+        row.title = t.url || '';
+
+        const shield = document.createElement('span');
+        shield.className = 'shield-dot' + (dto.adblock_enabled ? '' : ' off');
+
+        const title = document.createElement('span');
+        title.className = 'tab-title';
+        title.textContent = t.domain || t.url || 'oxion://home';
+
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'tab-close';
+        closeBtn.textContent = '×';
+        closeBtn.onclick = (e) => { e.stopPropagation(); closeTabAnimated(t.id, row); };
+
+        row.onclick = () => send({ cmd: 'select_tab', id: t.id });
+        row.appendChild(shield);
+        row.appendChild(title);
+        row.appendChild(closeBtn);
+        tabsEl.appendChild(row);
+      }
+
+      const activeTab = allTabs.find(t => t.id === dto.active_tab_id) || visibleTabs[0];
+      if (!addrFocused && activeTab) $('addr').value = activeTab.url || '';
+
+      $('btn_split').classList.toggle('active', !!dto.split_mode);
+      $('btn_adblock').classList.toggle('active', !!dto.adblock_enabled);
+      $('btn_adblock').title = dto.adblock_enabled
+        ? (dto.adblock_ready ? 'Shield ON · AdBlock готов' : 'Shield ON · загрузка...')
+        : 'Shield OFF';
+      $('meta').textContent = `${visibleTabs.length} вкл.`;
     }
+    window.renderState = renderState;
 
-    window.renderState = (state) => {
-      if (!state) return;
-      currentState = state;
-      applyThemeFromState(state);
+    function triggerSettingsAnim() {
+      const btn = $('btn_settings');
+      if (!btn || document.documentElement.dataset.animations === 'off') return;
+      btn.classList.remove('spinning');
+      void btn.offsetWidth;
+      btn.classList.add('spinning');
+    }
+    window.triggerSettingsAnim = triggerSettingsAnim;
 
-      const sb = document.getElementById('sidebar');
-      if (sb) sb.classList.toggle('collapsed', !!state.sidebar_collapsed);
+    function startFullscreenOutro() {
+      if (closingInProgress) return;
+      closingInProgress = true;
+      const outroEl = $('outro');
+      const nowBtn = $('outro_now');
+      let doneTimer = null;
 
-      const activeTab = (state.tabs || []).find(t => t.id === state.active_tab_id);
-      const urlInput = document.getElementById('url_input');
-      if (urlInput && document.activeElement !== urlInput && activeTab) {
-        urlInput.value = normalizeInternalUrl(activeTab.url || '');
-      }
+      const finishNow = () => {
+        if (doneTimer) clearTimeout(doneTimer);
+        send({ cmd: 'outro_done' });
+      };
 
-      document.getElementById('btn_ab')?.classList.toggle('active', !!state.adblock_enabled);
-      document.getElementById('btn_split')?.classList.toggle('active', !!state.split_mode);
-
-      renderSpaces(state);
-      renderTabs(state);
-    };
-
-    window.applySettings = (cfg) => applyThemeFromState(cfg?.settings || cfg || {});
-
-    const urlInputEl = document.getElementById('url_input');
-    urlInputEl?.addEventListener('mousedown', () => {
-      window.focus();
-      urlInputEl.focus();
-    });
-
-    document.getElementById('btn_skip_intro')?.addEventListener('click', () => finishIntro(false));
-    document.getElementById('win_bar')?.addEventListener('mousedown', (e) => {
-      if (!e.target.closest('button')) send({ cmd: 'drag_window' });
-    });
-    document.getElementById('btn_min')?.addEventListener('click', () => send({ cmd: 'minimize_window' }));
-    document.getElementById('btn_max')?.addEventListener('click', () => send({ cmd: 'toggle_maximize_window' }));
-    document.getElementById('btn_close')?.addEventListener('click', () => send({ cmd: 'close_window' }));
-
-    document.getElementById('btn_back')?.addEventListener('click', () => { triggerNavProgress(); send({ cmd: 'go_back' }); });
-    document.getElementById('btn_fwd')?.addEventListener('click', () => { triggerNavProgress(); send({ cmd: 'go_forward' }); });
-    document.getElementById('btn_reload')?.addEventListener('click', () => { triggerNavProgress(); send({ cmd: 'reload' }); });
-    document.getElementById('btn_new')?.addEventListener('click', () => send({ cmd: 'new_tab' }));
-
-    document.getElementById('nav_form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const raw = document.getElementById('url_input')?.value?.trim() || '';
-      if (!raw) return;
-      const input = normalizeInternalUrl(raw);
-      triggerNavProgress();
-      send({ cmd: 'navigate', input });
-    });
-
-    document.getElementById('btn_ab')?.addEventListener('click', () => {
-      const next = !(currentState?.adblock_enabled ?? true);
-      send({ cmd: 'set_adblock_enabled', enabled: next });
-    });
-    document.getElementById('btn_split')?.addEventListener('click', () => send({ cmd: 'toggle_split' }));
-    document.getElementById('btn_cfg')?.addEventListener('click', () => {
-      triggerSettingsAnim();
-      send({ cmd: 'open_settings' });
-    });
-
-    window.addEventListener('keydown', (e) => {
-      if (!introFinished && (e.code === 'Space' || e.key === 'Escape')) {
-        e.preventDefault();
-        finishIntro(false);
+      if (!outroEl) {
+        finishNow();
         return;
       }
-      const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      const combo = formatHotkey(e);
-      if (combo === activeShortcuts.toggle_sidebar) {
-        e.preventDefault();
-        send({ cmd: 'toggle_sidebar' });
-      } else if (combo === activeShortcuts.new_tab) {
-        e.preventDefault();
-        send({ cmd: 'new_tab' });
-      } else if (combo === activeShortcuts.toggle_split) {
-        e.preventDefault();
-        send({ cmd: 'toggle_split' });
-      } else if (combo === activeShortcuts.open_settings) {
-        e.preventDefault();
-        triggerSettingsAnim();
-        send({ cmd: 'open_settings' });
+
+      outroEl.classList.add('show');
+      if (nowBtn) nowBtn.onclick = finishNow;
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          outroEl.classList.add('active');
+        });
+      });
+
+      doneTimer = setTimeout(finishNow, 780);
+    }
+    window.startFullscreenOutro = startFullscreenOutro;
+
+    function requestCloseWithOutro() {
+      if (closingInProgress) return;
+      const s = latestState && latestState.settings ? latestState.settings : {};
+      const showOutro = s.show_outro !== false && s.ui_animations !== false;
+      if (!showOutro) {
+        send({ cmd: 'close_window' });
+        return;
+      }
+      send({ cmd: 'request_close' });
+    }
+
+    window.addEventListener('oxion:settings', (ev) => {
+      if (ev && ev.detail) applyOxionTheme(ev.detail);
+    });
+
+    $('titlebar').addEventListener('mousedown', (e) => {
+      if (e.button === 0 && !e.target.closest('button')) send({ cmd: 'drag_window' });
+    });
+    $('btn_min').onclick = () => send({ cmd: 'minimize_window' });
+    $('btn_max').onclick = () => send({ cmd: 'toggle_maximize_window' });
+    $('btn_close').onclick = requestCloseWithOutro;
+    $('btn_sidebar').onclick = () => send({ cmd: 'toggle_sidebar' });
+    $('btn_back').onclick = () => send({ cmd: 'go_back' });
+    $('btn_fwd').onclick = () => send({ cmd: 'go_forward' });
+    $('btn_reload').onclick = () => send({ cmd: 'reload' });
+    $('btn_new_tab').onclick = () => send({ cmd: 'new_tab' });
+    $('btn_split').onclick = () => send({ cmd: 'toggle_split' });
+    $('btn_adblock').onclick = () => {
+      const cur = latestState ? !!latestState.adblock_enabled : true;
+      send({ cmd: 'set_adblock_enabled', enabled: !cur });
+    };
+    $('btn_settings').onclick = () => send({ cmd: 'open_settings' });
+
+    const addrEl = $('addr');
+    addrEl.addEventListener('focus', () => { addrFocused = true; addrEl.select(); });
+    addrEl.addEventListener('blur', () => { addrFocused = false; if (latestState) renderState(latestState); });
+    addrEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const val = addrEl.value.trim();
+        if (val) { send({ cmd: 'navigate', input: val }); addrFocused = false; addrEl.blur(); }
       }
     });
 
-    renderPinned();
-    send({ cmd: 'ready' });
+    function runBootIntro() {
+      const introCfg = window.__OXION_INITIAL_INTRO__;
+      const introEl = $('intro');
+      const subEl = $('intro_sub');
+      const barEl = $('intro_bar');
+      const pctEl = $('intro_pct');
+      const skipBtn = $('intro_skip');
+      if (!introEl) return;
+
+      const shouldShow = introCfg ? !!introCfg.show : true;
+      if (!shouldShow) {
+        introEl.classList.remove('show');
+        send({ cmd: 'intro_done' });
+        return;
+      }
+
+      const setStyle = (style, persist) => {
+        const nextStyle = style || 'cyber_scan';
+        introEl.setAttribute('data-intro-style', nextStyle);
+        document.querySelectorAll('.intro-mode-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.style === nextStyle);
+        });
+        if (latestState && latestState.settings) {
+          latestState.settings.intro_style = nextStyle;
+        }
+        if (persist) {
+          send({ cmd: 'update_settings', patch: { intro_style: nextStyle } });
+        }
+      };
+
+      setStyle((introCfg && introCfg.style) || 'cyber_scan', false);
+      document.querySelectorAll('.intro-mode-btn').forEach((btn) => {
+        btn.onclick = () => setStyle(btn.dataset.style, true);
+      });
+
+      introEl.classList.add('show');
+
+      let finished = false;
+      const timers = [];
+      const finishIntro = () => {
+        if (finished) return;
+        finished = true;
+        timers.forEach((id) => clearTimeout(id));
+        if (barEl) barEl.style.width = '100%';
+        if (pctEl) pctEl.textContent = '100%';
+        introEl.classList.add('hide');
+        setTimeout(() => {
+          introEl.classList.remove('show', 'hide');
+          send({ cmd: 'intro_done' });
+        }, 420);
+      };
+
+      if (skipBtn) skipBtn.onclick = finishIntro;
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') finishIntro();
+      }, { once: true });
+
+      const stages = [
+        [180, 'Загрузка движка и токенов темы...', '24%'],
+        [820, 'Активация Shield и фильтров...', '58%'],
+        [1550, 'Синхронизация пространств и вкладок...', '86%'],
+        [2250, 'Готово', '100%'],
+      ];
+      requestAnimationFrame(() => {
+        for (const [delay, text, width] of stages) {
+          timers.push(setTimeout(() => {
+            if (finished) return;
+            if (subEl) subEl.textContent = text;
+            if (barEl) barEl.style.width = width;
+            if (pctEl) pctEl.textContent = width;
+          }, delay));
+        }
+        timers.push(setTimeout(finishIntro, 2750));
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.__OXION_SETTINGS__) applyOxionTheme(window.__OXION_SETTINGS__);
+      send({ cmd: 'ready' });
+      runBootIntro();
+    });
   </script>
 </body>
+
 </html>
+```[cite: 6]

@@ -5,6 +5,14 @@ use std::path::PathBuf;
 pub const SIDEBAR_COLLAPSED_WIDTH: f64 = 56.0;
 pub const DEFAULT_SPLIT_RATIO: f64 = 0.5;
 
+fn default_true() -> bool {
+    true
+}
+
+fn default_intro_style() -> String {
+    "cyber_scan".to_string()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ShortcutSettings {
     pub toggle_sidebar: String,
@@ -32,8 +40,14 @@ pub struct BrowserSettings {
     pub default_split_ratio: f64,
     pub adblock_enabled: bool,
     pub block_popups: bool,
+    #[serde(default = "default_true")]
     pub show_intro: bool,
+    #[serde(default = "default_intro_style")]
     pub intro_style: String,
+    #[serde(default = "default_true")]
+    pub show_outro: bool,
+    #[serde(default = "default_true")]
+    pub ui_animations: bool,
     pub search_engine: String,
     pub custom_search_url: String,
     pub autocomplete_domains: bool,
@@ -75,6 +89,8 @@ impl Default for BrowserSettings {
             block_popups: true,
             show_intro: true,
             intro_style: "cyber_scan".to_string(),
+            show_outro: true,
+            ui_animations: true,
             search_engine: "duckduckgo".to_string(),
             custom_search_url: "https://duckduckgo.com/?q=%s".to_string(),
             autocomplete_domains: true,
@@ -85,7 +101,7 @@ impl Default for BrowserSettings {
             send_dnt: true,
             block_third_party_trackers: true,
             clear_cache_on_exit: false,
-            theme: "cyber_dark".to_string(),
+            theme: "obsidian".to_string(),
             accent_color: "#6366f1".to_string(),
             sidebar_width: 270.0,
             corner_radius: 12,
@@ -112,6 +128,8 @@ pub struct SettingsPatch {
     pub block_popups: Option<bool>,
     pub show_intro: Option<bool>,
     pub intro_style: Option<String>,
+    pub show_outro: Option<bool>,
+    pub ui_animations: Option<bool>,
     pub search_engine: Option<String>,
     pub custom_search_url: Option<String>,
     pub autocomplete_domains: Option<bool>,
@@ -229,7 +247,12 @@ pub fn extract_domain(url: &str) -> String {
 pub fn normalize_domains(domains: Vec<String>) -> Vec<String> {
     let mut out: Vec<String> = domains
         .into_iter()
-        .map(|d| d.trim().to_lowercase().trim_start_matches("www.").to_string())
+        .map(|d| {
+            d.trim()
+                .to_lowercase()
+                .trim_start_matches("www.")
+                .to_string()
+        })
         .filter(|d| !d.is_empty())
         .collect();
     out.sort();

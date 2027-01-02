@@ -1,0 +1,452 @@
+:root {
+    --bg: #090b10;
+    --panel: #0e131f;
+    --panel-2: #151c2c;
+    --fg: #eef2ff;
+    --muted: #8c9bb8;
+    --accent: #6366f1;
+    --accent-2: #06b6d4;
+    --ok: #22c55e;
+    --border: rgba(255, 255, 255, 0.09);
+    --radius: 12px;
+    --oxion-sidebar-w: 270px;
+    --oxion-anim-scale: 1;
+}
+
+:root[data-theme="midnight"] {
+    --bg: #05070c;
+    --panel: #0a101f;
+    --panel-2: #121b33;
+    --fg: #e2e8f0;
+    --accent-2: #38bdf8;
+}
+
+:root[data-theme="slate"] {
+    --bg: #0f172a;
+    --panel: #172238;
+    --panel-2: #24334f;
+    --fg: #f1f5f9;
+    --accent-2: #22d3ee;
+}
+
+:root[data-theme="neon_pulse"] {
+    --bg: #070913;
+    --panel: #0c1224;
+    --panel-2: #15203d;
+    --fg: #f4f7ff;
+    --accent-2: #00f0ff;
+}
+
+:root[data-theme="emerald_grid"] {
+    --bg: #060d0b;
+    --panel: #0a1814;
+    --panel-2: #112720;
+    --fg: #ecfdf5;
+    --accent-2: #34d399;
+}
+
+:root[data-theme="amber_forge"] {
+    --bg: #0d0a06;
+    --panel: #18120b;
+    --panel-2: #281e12;
+    --fg: #fffbeb;
+    --accent-2: #fbbf24;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: Inter, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+}
+
+:root[data-animations="off"] *,
+:root[data-animations="off"] *::before,
+:root[data-animations="off"] *::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+@keyframes oxion-spin {
+    0% {
+        transform: rotate(0deg) scale(1);
+    }
+
+    50% {
+        transform: rotate(180deg) scale(0.92);
+    }
+
+    100% {
+        transform: rotate(360deg) scale(1);
+    }
+}
+
+@keyframes oxion-scanline {
+    0% {
+        transform: translateY(-130%);
+        opacity: 0;
+    }
+
+    20% {
+        opacity: 0.95;
+    }
+
+    80% {
+        opacity: 0.95;
+    }
+
+    100% {
+        transform: translateY(240%);
+        opacity: 0;
+    }
+}
+
+@keyframes oxion-pulse-ring {
+    0% {
+        transform: scale(0.62);
+        opacity: 0.95;
+    }
+
+    100% {
+        transform: scale(2.25);
+        opacity: 0;
+    }
+}
+
+@keyframes oxion-grid-drift {
+    0% {
+        background-position: 0 0, 0 0, 50% 45%;
+    }
+
+    100% {
+        background-position: 36px 36px, 36px 36px, 50% 45%;
+    }
+}
+
+@keyframes oxion-gx-boot {
+    0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.95);
+        filter: blur(8px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes oxion-tab-in {
+    0% {
+        opacity: 0;
+        transform: translateY(6px) scale(0.985);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes oxion-hud-sweep {
+
+    0%,
+    100% {
+        box-shadow:
+            0 28px 80px rgba(0, 0, 0, 0.78),
+            0 0 28px color-mix(in srgb, var(--accent) 26%, transparent),
+            inset 0 0 0 1px color-mix(in srgb, var(--accent-2) 25%, transparent);
+    }
+
+    50% {
+        box-shadow:
+            0 28px 80px rgba(0, 0, 0, 0.82),
+            0 0 56px color-mix(in srgb, var(--accent-2) 42%, transparent),
+            inset 0 0 0 1px color-mix(in srgb, var(--accent-2) 60%, transparent);
+    }
+}
+
+.spinning {
+    animation: oxion-spin 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-overlay,
+.outro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: #05070c;
+    background-image:
+        radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 56%),
+        radial-gradient(circle at 50% 74%, color-mix(in srgb, var(--accent-2) 24%, transparent), transparent 64%),
+        linear-gradient(180deg, #070a12 0%, #04060b 100%);
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-overlay.show,
+.outro-overlay.show {
+    display: flex;
+}
+
+.intro-overlay.hide {
+    opacity: 0;
+    transform: scale(1.05);
+    pointer-events: none;
+}
+
+/* Облегчённый выход, чтобы не фризило перед закрытием окна */
+.outro-overlay {
+    opacity: 0;
+    transform: scale(1.02);
+    pointer-events: none;
+    transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+}
+
+.outro-overlay.show.active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+}
+
+.outro-overlay .intro-grid {
+    animation: none;
+    opacity: 0.45;
+}
+
+.outro-overlay .intro-card {
+    animation: none;
+}
+
+.intro-grid {
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--accent-2) 16%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--accent-2) 16%, transparent) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(circle at 50% 50%, #000 34%, transparent 80%);
+}
+
+.intro-scan {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    height: 28%;
+    background: linear-gradient(to bottom,
+            transparent,
+            color-mix(in srgb, var(--accent-2) 52%, transparent) 50%,
+            transparent);
+    animation: oxion-scanline 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.intro-ring {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in srgb, var(--accent-2) 78%, transparent);
+    box-shadow: 0 0 48px color-mix(in srgb, var(--accent) 40%, transparent);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Пресеты стилей интро */
+.intro-overlay[data-intro-style="cyber_scan"] .intro-scan {
+    opacity: 1;
+    animation: oxion-scanline 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.intro-overlay[data-intro-style="cyber_scan"] .intro-ring {
+    opacity: 0;
+}
+
+.intro-overlay[data-intro-style="pulse_core"] .intro-ring {
+    opacity: 1;
+    animation: oxion-pulse-ring 1.25s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.intro-overlay[data-intro-style="pulse_core"] .intro-scan {
+    opacity: 0.22;
+}
+
+.intro-overlay[data-intro-style="grid_boot"] .intro-grid {
+    background-size: 22px 22px;
+    animation: oxion-grid-drift 1.2s linear infinite;
+}
+
+.intro-overlay[data-intro-style="grid_boot"] .intro-ring {
+    opacity: 0.55;
+    width: 310px;
+    height: 310px;
+    border-radius: calc(var(--radius) + 18px);
+    animation: oxion-pulse-ring 1.8s ease-out infinite;
+}
+
+.intro-overlay[data-intro-style="zen_fade"] .intro-scan,
+.intro-overlay[data-intro-style="zen_fade"] .intro-grid,
+.intro-overlay[data-intro-style="zen_fade"] .intro-ring {
+    opacity: 0;
+    animation: none;
+}
+
+.intro-card {
+    position: relative;
+    z-index: 2;
+    width: min(450px, 88vw);
+    padding: 28px 26px 22px;
+    border-radius: calc(var(--radius) + 4px);
+    border: 1px solid color-mix(in srgb, var(--accent-2) 48%, rgba(255, 255, 255, 0.14));
+    background: linear-gradient(160deg, rgba(14, 20, 34, 0.94), rgba(5, 8, 15, 0.98));
+    backdrop-filter: blur(18px);
+    box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.78),
+        0 0 44px color-mix(in srgb, var(--accent) 26%, transparent);
+    text-align: center;
+    animation: oxion-gx-boot 0.5s cubic-bezier(0.16, 1, 0.3, 1) both, oxion-hud-sweep 2.6s ease-in-out infinite;
+}
+
+.intro-card::before,
+.intro-card::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: var(--accent-2);
+    pointer-events: none;
+}
+
+.intro-card::before {
+    top: -1px;
+    left: -1px;
+    border-top: 2px solid var(--accent-2);
+    border-left: 2px solid var(--accent-2);
+}
+
+.intro-card::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom: 2px solid var(--accent-2);
+    border-right: 2px solid var(--accent-2);
+}
+
+.intro-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.intro-kicker {
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    font-weight: 700;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+.intro-modes {
+    display: flex;
+    gap: 4px;
+}
+
+.intro-mode-btn {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 3px 7px;
+    font-size: 10px;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.intro-mode-btn.active,
+.intro-mode-btn:hover {
+    color: var(--fg);
+    border-color: var(--accent-2);
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent-2) 35%, transparent);
+}
+
+.intro-title {
+    font-size: 40px;
+    font-weight: 900;
+    color: var(--fg);
+    letter-spacing: 0.24em;
+    text-indent: 0.24em;
+    text-shadow:
+        0 0 28px color-mix(in srgb, var(--accent) 82%, transparent),
+        0 0 56px color-mix(in srgb, var(--accent-2) 42%, transparent);
+}
+
+.intro-sub {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 12.5px;
+    min-height: 18px;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+.intro-progress {
+    margin-top: 18px;
+    height: 4px;
+    width: 100%;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.intro-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    box-shadow: 0 0 16px color-mix(in srgb, var(--accent-2) 75%, transparent);
+    transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-foot {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+.intro-skip {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    padding: 2px 4px;
+    transition: color 0.16s ease;
+}
+
+.intro-skip:hover {
+    color: var(--fg);
+}

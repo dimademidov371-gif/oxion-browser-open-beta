@@ -11,7 +11,8 @@ use crate::UserEvent;
 use crate::state::extract_domain;
 
 const EASYLIST_URL: &str = "https://easylist.to/easylist/easylist.txt";
-const RU_ADLIST_URL: &str = "https://raw.githubusercontent.com/easylist/ruadlist/master/ruadlist.txt";
+const RU_ADLIST_URL: &str =
+    "https://raw.githubusercontent.com/easylist/ruadlist/master/ruadlist.txt";
 
 pub struct AdblockManager {
     pub engine: Option<Engine>,
@@ -42,7 +43,7 @@ impl AdblockManager {
             self.ready = true;
         }
     }
-
+    #[allow(dead_code)]
     pub fn clear(&mut self) {
         self.engine = None;
         self.ready = false;
@@ -100,7 +101,7 @@ pub fn spawn_adblock_loader(proxy: EventLoopProxy<UserEvent>, engine_bin: PathBu
         let _ = proxy.send_event(UserEvent::AdblockLoaded(bytes));
     });
 }
-
+#[allow(dead_code)]
 pub fn cosmetic_script(domain: &str, enabled: bool, whitelisted: bool) -> String {
     if !enabled || whitelisted {
         return String::new();

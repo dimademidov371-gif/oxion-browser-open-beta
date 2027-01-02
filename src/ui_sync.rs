@@ -4,9 +4,20 @@ use std::path::Path;
 use serde::Serialize;
 use wry::WebView;
 
+use crate::home_page::{ensure_home_file, is_internal_home_url};
 use crate::settings_win::SettingsWindow;
 use crate::state::{BrowserSettings, ProfilePaths, SettingsPatch, UiStateDto};
-use crate::{ensure_home_file, is_internal_home_url};
+
+pub const THEME_CSS: &str = include_str!("../ui/theme.css");
+
+pub fn inject_theme_css(html: &str) -> String {
+    let style_block = format!("<style id=\"__oxion_theme_css\">{THEME_CSS}</style>");
+    if html.contains("<style id=\"__oxion_theme_css\"></style>") {
+        html.replace("<style id=\"__oxion_theme_css\"></style>", &style_block)
+    } else {
+        format!("{style_block}\n{html}")
+    }
+}
 
 pub fn atomic_write_json<T: Serialize + ?Sized>(path: &Path, value: &T) {
     if let Some(parent) = path.parent() {
@@ -62,6 +73,12 @@ pub fn apply_settings_patch_full(settings: &mut BrowserSettings, patch: Settings
     }
     if let Some(v) = patch.intro_style {
         settings.intro_style = v;
+    }
+    if let Some(v) = patch.show_outro {
+        settings.show_outro = v;
+    }
+    if let Some(v) = patch.ui_animations {
+        settings.ui_animations = v;
     }
     if let Some(v) = patch.adblock_enabled {
         settings.adblock_enabled = v;
@@ -130,12 +147,15 @@ pub fn build_root_tokens_script(settings: &BrowserSettings, sidebar_collapsed: b
         r#"
         (() => {{
           const s = {settings_json};
+          const animEnabled = s.ui_animations !== false;
           window.__OXION_SETTINGS__ = s;
+          document.documentElement.dataset.theme = s.theme || 'obsidian';
+          document.documentElement.dataset.animations = animEnabled ? 'on' : 'off';
           document.documentElement.style.setProperty('--accent', s.accent_color || '#6366f1');
           document.documentElement.style.setProperty('--radius', (s.corner_radius || 12) + 'px');
           document.documentElement.style.setProperty('--oxion-sidebar-w', '{width}px');
+          document.documentElement.style.setProperty('--oxion-anim-scale', animEnabled ? '1' : '0');
           if (typeof window.applyOxionTheme === 'function') window.applyOxionTheme(s);
-          if (typeof window.applySettings === 'function') window.applySettings(s);
           window.dispatchEvent(new CustomEvent('oxion:settings', {{ detail: s }}));
         }})();
         "#
@@ -153,6 +173,7 @@ pub fn sync_all_views(
     secondary_webview: &Option<WebView>,
     settings_win: &Option<SettingsWindow>,
     current_url: Option<&str>,
+    allow_home_reload: bool,
 ) {
     let dto_json = serde_json::to_string(dto).unwrap_or_else(|_| "{}".to_string());
     let tokens_script = build_root_tokens_script(settings, sidebar_collapsed);
@@ -168,7 +189,7 @@ pub fn sync_all_views(
     let is_home = current_url
         .map(|u| is_internal_home_url(paths, u))
         .unwrap_or(false);
-    let home_url_opt = if is_home {
+    let home_url_opt = if allow_home_reload && is_home {
         Some(ensure_home_file(
             paths,
             settings,
@@ -187,10 +208,9 @@ pub fn sync_all_views(
         "amber_forge" => ("#0d0a06", "#1b140c", "#fffbeb", "#fbbf24"),
         _ => ("#090b10", "#10141f", "#e2e8f0", "#06b6d4"),
     };
-    let safe_accent = serde_json::to_string(&settings.accent_color)
-        .unwrap_or_else(|_| "\"#6366f1\"".to_string());
-    let safe_space = serde_json::to_string(active_space)
-        .unwrap_or_else(|_| "\"Дом\"".to_string());
+    let safe_accent =
+        serde_json::to_string(&settings.accent_color).unwrap_or_else(|_| "\"#6366f1\"".to_string());
+    let safe_space = serde_json::to_string(active_space).unwrap_or_else(|_| "\"Дом\"".to_string());
     let ad_label = if settings.adblock_enabled {
         "AdBlock ON"
     } else {
@@ -236,17 +256,18 @@ pub fn sync_all_views(
     }
 
     if let Some(home_url) = home_url_opt {
-        let current_loaded = current_url.unwrap_or("");
-        if !current_loaded.starts_with("file:///") {
-            let _ = primary_webview.load_url(&home_url);
-        }
+        let _ = primary_webview.load_url(&home_url);
     }
 
     if let Some(sw) = settings_win.as_ref() {
         let settings_script = format!(
             r#"
             {tokens_script}
-            if (typeof window.renderSettingsState === 'function') window.renderSettingsState({dto_json});
+            if (typeof window.renderSettingsState === 'function') {{
+              window.renderSettingsState({dto_json});
+            }} else if (typeof window.applySettings === 'function') {{
+              window.applySettings({dto_json});
+            }}
             "#
         );
         let _ = sw.webview.evaluate_script(&settings_script);
