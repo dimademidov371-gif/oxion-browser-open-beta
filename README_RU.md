@@ -22,6 +22,7 @@
 
 powershell:
 cargo check
+
 cargo build --release
 
 Готовый файл появится по пути target\release\oxion.exe.
