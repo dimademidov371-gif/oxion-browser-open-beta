@@ -1,17 +1,32 @@
-<<<<<<< HEAD
-# oxion-browser-open-beta
-Open beta of Oxion Browser (v0.1.0) in Rust (tao, wry, adblock) for Windows 11.
-=======
-﻿# Oxion Browser v0.1.0 (Open Beta)
+# Oxion Browser (`v0.2.0-beta.1`)
 
-Experimental Rust desktop browser (`tao`, `wry`, `adblock`) for Windows 11.
+Experimental desktop web browser for Windows 11 built with Rust (`tao` + `wry`) and a custom Web-based HUD UI.
 
-## Features
-- Tabs and navigation (`Ctrl+T`, `Ctrl+W`, `Ctrl+R`, `Ctrl+L`)
-- AdBlock integration and session persistence
-- Local data and cache: `%LOCALAPPDATA%\Oxion\`
+> **Status:** Open beta (`v0.2.0-beta.1`). Expect rough edges, UI tweaks, and ongoing changes before `v0.3.0`.
 
-## Notes
-- `Alt` shortcuts are not enabled in this build.
-- Unsigned binary may trigger Windows SmartScreen or antivirus warnings.
->>>>>>> 7561d7c (chore: oxion v0.1.0 open beta)
+## What's New in `v0.2.0-beta.1`
+- **Cyber HUD Interface:** Updated `ui/index.html` and `ui/theme.css` with monospace accents, grid framing, corner brackets, and dynamic theme tokens (`--accent`, `--accent-2`, `--radius`).
+- **Live Intro Style Sync:** Fixed `intro_style` synchronization (`cyber_scan`, `pulse_core`, `grid_boot`, `zen_fade`) and animation toggling (`ui_animations`).
+- **Smoother Boot & Shutdown Sequences:** Adjusted intro stage timings and lightweight outro transitions to reduce startup/exit hitches.
+- **Spaces & Sidebar Workflow:** Workspaces, split-view toggle, sidebar collapse mode, and shield/adblock status indicators.
+
+## Download & Run (Windows 11)
+1. Go to **Releases** and download the latest `oxion-v0.2.0-beta.1-win64.zip` archive.
+2. Extract all files into a dedicated folder (avoid running directly from inside a zip preview).
+3. Launch `oxion.exe`.
+
+## Building from Source
+Prerequisites:
+- Rust toolchain (`cargo`, `rustc`)
+- Microsoft Edge WebView2 Runtime (standard on up-to-date Windows 11)
+
+```powershell
+cargo check
+cargo build --release
+
+The release binary is produced at target\release\oxion.exe.
+Roadmap
+v0.2.x: Stability fixes for WebView2 lifecycle, intro/outro polish, settings persistence.
+v0.3.0: Additional aesthetic/calm themes and broader UI customization presets.
+Documentation
+Russian documentation: README_RU.md
